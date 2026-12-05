@@ -62,6 +62,10 @@ import { createUrl } from '../lib/utils';
                 <i class="fas fa-play mr-2"></i>
                 Watch Now
               </a>
+              <button id="trailer-btn" class="btn-secondary text-lg px-8 py-3">
+                <i class="fas fa-film mr-2"></i>
+                Trailer
+              </button>
               <button id="select-episode-btn" class="btn-secondary text-lg px-8 py-3 hidden">
                 <i class="fas fa-list mr-2"></i>
                 Select Episode
@@ -157,6 +161,7 @@ import { createUrl } from '../lib/utils';
   import { addToWatchlist, removeFromWatchlist, isInWatchlist } from '../lib/localStorage';
   import { $user } from '../stores/auth';
   import { supabase, isSupabaseConfigured } from '../lib/supabase';
+  import { openTrailerModal } from '../lib/trailerModal';
 
   // Config passed from the server via data attributes (keeps this script bundled so imports resolve)
   const config = document.getElementById('details-config').dataset;
@@ -383,6 +388,9 @@ import { createUrl } from '../lib/utils';
     // Watch now button
     const watchBtn = document.getElementById('watch-now-btn');
     watchBtn.href = createUrl(`/watch?type=${type}&id=${content.id}&title=${encodeURIComponent(title)}`);
+    
+    // Trailer button
+    document.getElementById('trailer-btn').onclick = () => openTrailerModal(type, content.id, title);
     
     // Show/hide episode selector for TV shows
     const episodeBtn = document.getElementById('select-episode-btn');

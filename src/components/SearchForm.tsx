@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
-import { fetchFromTMDB, tmdbEndpoints, getImageUrl, fetchGenres, sortByOptions, tvSortByOptions, discoverWithFilters, getAllMovieCertifications, searchActors, searchMulti } from '../lib/tmdb';
+import { fetchFromTMDB, tmdbEndpoints, getImageUrl, fetchGenres, sortByOptions, tvSortByOptions, discoverWithFilters, getAllMovieCertifications, searchActors, searchMulti, getWatchProvidersForRegion } from '../lib/tmdb';
 import { supabase, isSupabaseConfigured, type TMDBFilters } from '../lib/supabase';
 import WatchlistButton from './WatchlistButton';
 import SkeletonCard from './SkeletonCard';
+import { openTrailerModal } from '../lib/trailerModal';
 
 interface SearchFormProps {
   basePath?: string;
@@ -20,6 +21,22 @@ interface SearchResult {
   first_air_date?: string;
   media_type: 'movie' | 'tv' | 'person';
 }
+
+// Major US subscription streaming services for the Streaming filter.
+// Some services have several TMDB provider IDs (plans/renames); any of them counts as a match.
+const STREAMING_SERVICES: { key: string; name: string; ids: number[] }[] = [
+  { key: 'netflix', name: 'Netflix', ids: [8, 1796] },
+  { key: 'prime', name: 'Prime Video', ids: [9, 119] },
+  { key: 'disney', name: 'Disney+', ids: [337] },
+  { key: 'max', name: 'Max', ids: [1899, 384] },
+  { key: 'hulu', name: 'Hulu', ids: [15] },
+  { key: 'apple', name: 'Apple TV+', ids: [350] },
+  { key: 'paramount', name: 'Paramount+', ids: [531, 2303, 2616] },
+  { key: 'peacock', name: 'Peacock', ids: [386, 387] },
+];
+
+const providerIdsFor = (keys: string[]): number[] =>
+  STREAMING_SERVICES.filter(s => keys.includes(s.key)).flatMap(s => s.ids);
 
 interface DiscoverContext {
   mediaType: 'all' | 'movie' | 'tv';
@@ -61,6 +78,7 @@ export default function SearchForm({ basePath = '/' }: SearchFormProps) {
       minRating: p.get('rating') || '',
       certification: p.get('cert') || '',
       sortBy: p.get('sort') || 'popularity.desc',
+      providers: p.get('providers') ? p.get('providers')!.split(',').filter(k => STREAMING_SERVICES.some(s => s.key === k)) : [],
       page: parseInt(p.get('page') || '1', 10),
     };
   };
@@ -105,6 +123,7 @@ export default function SearchForm({ basePath = '/' }: SearchFormProps) {
     minRating: '' as string | number,
     certification: '' as string,
     actors: [] as number[], // Actor IDs
+    providers: [] as string[], // Streaming service keys (see STREAMING_SERVICES)
     sortBy: 'popularity.desc' as string
   });
   
@@ -116,6 +135,13 @@ export default function SearchForm({ basePath = '/' }: SearchFormProps) {
   const [showYearDropdown, setShowYearDropdown] = useState(false);
   const [showRatingDropdown, setShowRatingDropdown] = useState(false);
   const [showCertificationDropdown, setShowCertificationDropdown] = useState(false);
+  const [showProviderDropdown, setShowProviderDropdown] = useState(false);
+
+  // Streaming services per search result ("movie-123" -> provider IDs), used to filter typed searches
+  const providerCache = useRef<Map<string, number[]>>(new Map());
+  const [providerCacheVersion, setProviderCacheVersion] = useState(0);
+  const providerLookups = useRef<Set<string>>(new Set()); // lookups in flight
+  const [checkingProviders, setCheckingProviders] = useState(false);
   
   // Actor search state
   const [actorSearchQuery, setActorSearchQuery] = useState('');
@@ -195,6 +221,13 @@ export default function SearchForm({ basePath = '/' }: SearchFormProps) {
 
     if (filters.actors.length > 0) {
       tmdbFilters.with_cast = filters.actors;
+    }
+
+    // Streaming services: US subscription availability, any of the selected services
+    if (filters.providers.length > 0) {
+      tmdbFilters.with_watch_providers = providerIdsFor(filters.providers).join('|');
+      tmdbFilters.watch_region = 'US';
+      tmdbFilters.with_watch_monetization_types = 'flatrate';
     }
 
     if (filters.sortBy && filters.sortBy !== 'relevance') {
@@ -344,6 +377,7 @@ export default function SearchForm({ basePath = '/' }: SearchFormProps) {
       end_year: filters.endYear ? String(filters.endYear) : null,
       rating: filters.minRating ? String(filters.minRating) : null,
       cert: filters.certification || null,
+      providers: filters.providers.length > 0 ? filters.providers.join(',') : null,
       sort: filters.sortBy !== 'popularity.desc' ? filters.sortBy : null,
       page: currentPage > 1 ? String(currentPage) : null,
       ...Object.fromEntries(
@@ -794,7 +828,7 @@ export default function SearchForm({ basePath = '/' }: SearchFormProps) {
 
   const hydrateFromUrl = () => {
     const params = getParamsFromUrl();
-    if (params.q || (params.genres && params.genres.length > 0) || params.startYear || params.endYear || params.minRating || params.certification) {
+    if (params.q || (params.genres && params.genres.length > 0) || params.startYear || params.endYear || params.minRating || params.certification || (params.providers && params.providers.length > 0)) {
       setQuery(params.q || '');
       setFilters(prev => ({
         ...prev,
@@ -804,6 +838,7 @@ export default function SearchForm({ basePath = '/' }: SearchFormProps) {
         endYear: params.endYear || '',
         minRating: params.minRating || '',
         certification: params.certification || '',
+        providers: params.providers || [],
         sortBy: params.sortBy || 'popularity.desc',
       }));
       // Trigger search once the state above has been applied (so handlers see fresh state)
@@ -815,7 +850,7 @@ export default function SearchForm({ basePath = '/' }: SearchFormProps) {
     hydrateFromUrl();
     const onPopState = () => {
       const p = getParamsFromUrl();
-      const hasParams = p.q || (p.genres && p.genres.length > 0) || p.startYear || p.endYear || p.minRating || p.certification;
+      const hasParams = p.q || (p.genres && p.genres.length > 0) || p.startYear || p.endYear || p.minRating || p.certification || (p.providers && p.providers.length > 0);
       if (hasParams) {
         hydrateFromUrl();
       } else {
@@ -990,6 +1025,15 @@ export default function SearchForm({ basePath = '/' }: SearchFormProps) {
       }
     }
 
+    // Filter by streaming service (results appear once their services have been looked up)
+    if (filters.providers.length > 0) {
+      const wanted = providerIdsFor(filters.providers);
+      filtered = filtered.filter(item => {
+        const ids = providerCache.current.get(`${item.media_type}-${item.id}`);
+        return !!ids && ids.some(id => wanted.includes(id));
+      });
+    }
+
     // Sort results
     if (filters.sortBy !== 'relevance') {
       filtered.sort((a, b) => {
@@ -1029,7 +1073,31 @@ export default function SearchForm({ basePath = '/' }: SearchFormProps) {
     }
 
     setFilteredResults(filtered);
-  }, [filters, allResults, searchMode]);
+  }, [filters, allResults, searchMode, providerCacheVersion]);
+
+  // Typed searches can't be filtered by service on TMDB's side, so look up each result's
+  // US subscription services (once per title) while the Streaming filter is in use.
+  useEffect(() => {
+    if (searchMode !== 'search' || filters.providers.length === 0) return;
+    const missing = allResults.filter(item => {
+      const key = `${item.media_type}-${item.id}`;
+      return (item.media_type === 'movie' || item.media_type === 'tv') &&
+        !providerCache.current.has(key) && !providerLookups.current.has(key);
+    });
+    if (missing.length === 0) return;
+
+    missing.forEach(item => providerLookups.current.add(`${item.media_type}-${item.id}`));
+    setCheckingProviders(true);
+    Promise.all(missing.map(async (item) => {
+      const key = `${item.media_type}-${item.id}`;
+      const data = await getWatchProvidersForRegion(item.media_type as 'movie' | 'tv', item.id, 'US');
+      providerCache.current.set(key, (data.flatrate || []).map((p: any) => p.provider_id));
+      providerLookups.current.delete(key);
+    })).finally(() => {
+      setProviderCacheVersion(v => v + 1);
+      setCheckingProviders(providerLookups.current.size > 0);
+    });
+  }, [allResults, searchMode, filters.providers]);
 
   // Load recent searches from localStorage on mount
   useEffect(() => {
@@ -1113,8 +1181,10 @@ export default function SearchForm({ basePath = '/' }: SearchFormProps) {
       minRating: '',
       certification: '',
       actors: [],
+      providers: [],
       sortBy: 'popularity.desc'
     });
+    setShowProviderDropdown(false);
     setShowGenreDropdown(false);
     setShowYearDropdown(false);
     setShowRatingDropdown(false);
@@ -1183,6 +1253,7 @@ export default function SearchForm({ basePath = '/' }: SearchFormProps) {
     filters.minRating !== '' ||
     filters.certification !== '' ||
     filters.actors.length > 0 ||
+    filters.providers.length > 0 ||
     (filters.sortBy !== 'relevance' && filters.sortBy !== 'popularity.desc');
 
   return (
@@ -1343,6 +1414,7 @@ export default function SearchForm({ basePath = '/' }: SearchFormProps) {
                 type="button"
                 onClick={() => {
                   setShowGenreDropdown(!showGenreDropdown);
+                  setShowProviderDropdown(false);
                   setShowYearDropdown(false);
                   setShowRatingDropdown(false);
                   setShowCertificationDropdown(false);
@@ -1369,6 +1441,7 @@ export default function SearchForm({ basePath = '/' }: SearchFormProps) {
                 type="button"
                 onClick={() => {
                   setShowYearDropdown(!showYearDropdown);
+                  setShowProviderDropdown(false);
                   setShowGenreDropdown(false);
                   setShowRatingDropdown(false);
                   setShowCertificationDropdown(false);
@@ -1400,6 +1473,7 @@ export default function SearchForm({ basePath = '/' }: SearchFormProps) {
                 type="button"
                 onClick={() => {
                   setShowRatingDropdown(!showRatingDropdown);
+                  setShowProviderDropdown(false);
                   setShowGenreDropdown(false);
                   setShowYearDropdown(false);
                   setShowCertificationDropdown(false);
@@ -1422,6 +1496,7 @@ export default function SearchForm({ basePath = '/' }: SearchFormProps) {
                   type="button"
                     onClick={() => {
                       setShowCertificationDropdown(!showCertificationDropdown);
+                      setShowProviderDropdown(false);
                       setShowGenreDropdown(false);
                       setShowYearDropdown(false);
                       setShowRatingDropdown(false);
@@ -1440,6 +1515,34 @@ export default function SearchForm({ basePath = '/' }: SearchFormProps) {
                 </button>
               </div>
             ) : null}
+
+            {/* Streaming services - Dropdown Button */}
+            <div className="relative md:col-span-1 lg:col-span-2">
+              <label className="block text-white mb-2 text-xs md:text-sm font-semibold">Streaming On</label>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowProviderDropdown(!showProviderDropdown);
+                  setShowGenreDropdown(false);
+                  setShowYearDropdown(false);
+                  setShowRatingDropdown(false);
+                  setShowCertificationDropdown(false);
+                  setShowActorDropdown(false);
+                }}
+                className={`w-full px-3 py-2.5 md:px-4 md:py-2 bg-gray-700 text-white rounded hover:bg-gray-600 transition-colors flex items-center justify-between text-sm md:text-base h-[42px] ${
+                  filters.providers.length > 0 ? 'ring-2 ring-red-600' : ''
+                }`}
+              >
+                <span className="truncate">
+                  {filters.providers.length === 0
+                    ? 'Any Service'
+                    : filters.providers.length === 1
+                    ? STREAMING_SERVICES.find(sv => sv.key === filters.providers[0])?.name
+                    : `${filters.providers.length} Selected`}
+                </span>
+                <i className={`fas fa-chevron-${showProviderDropdown ? 'up' : 'down'} ml-2 flex-shrink-0`}></i>
+              </button>
+            </div>
 
             {/* Actors - Search and Select */}
             <div className="relative md:col-span-2 lg:col-span-3">
@@ -1718,6 +1821,71 @@ export default function SearchForm({ basePath = '/' }: SearchFormProps) {
                     : filters.endYear
                     ? `Until: ${filters.endYear}`
                     : 'Enter start and/or end year'}
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+
+      {/* Streaming Services Mega Menu */}
+      {showProviderDropdown && (
+        <>
+          <div
+            className="fixed inset-0 z-40 bg-black bg-opacity-50"
+            onClick={() => setShowProviderDropdown(false)}
+          ></div>
+          <div className="max-w-6xl mx-auto mb-6 relative z-50">
+            <div className="bg-gray-800 rounded-lg shadow-2xl overflow-hidden">
+              <div className="p-4 md:p-6 border-b border-gray-700 flex justify-between items-center">
+                <div>
+                  <span className="text-white font-semibold text-base md:text-lg">Streaming On</span>
+                  <p className="text-gray-400 text-xs md:text-sm mt-1">Included with a subscription in the US. Pick one or more.</p>
+                </div>
+                <div className="flex items-center gap-3">
+                  {filters.providers.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => handleFilterChange('providers', [])}
+                      className="text-red-400 text-sm hover:text-red-300 px-3 py-1.5 rounded hover:bg-gray-700 transition-colors"
+                    >
+                      Clear
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setShowProviderDropdown(false)}
+                    className="text-gray-400 hover:text-white transition-colors p-2"
+                  >
+                    <i className="fas fa-times text-lg"></i>
+                  </button>
+                </div>
+              </div>
+              <div className="p-4 md:p-6">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 md:gap-3">
+                  {STREAMING_SERVICES.map(service => {
+                    const selected = filters.providers.includes(service.key);
+                    return (
+                      <button
+                        key={service.key}
+                        type="button"
+                        onClick={() => handleFilterChange(
+                          'providers',
+                          selected
+                            ? filters.providers.filter(k => k !== service.key)
+                            : [...filters.providers, service.key]
+                        )}
+                        className={`px-4 py-3 md:px-6 md:py-4 rounded transition-all text-sm md:text-base font-medium ${
+                          selected
+                            ? 'bg-red-600 text-white ring-2 ring-red-400'
+                            : 'bg-gray-700 text-white hover:bg-gray-600'
+                        }`}
+                      >
+                        {selected && <i className="fas fa-check mr-2"></i>}
+                        {service.name}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -2021,6 +2189,11 @@ export default function SearchForm({ basePath = '/' }: SearchFormProps) {
                 </div>
               )}
             </>
+          ) : checkingProviders && filteredResults.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-12 text-gray-400">
+              <div className="w-8 h-8 border-4 border-gray-700 border-t-red-600 rounded-full animate-spin mb-3" />
+              Checking streaming services…
+            </div>
           ) : filteredResults.length > 0 ? (
             <>
               <h2 className="text-2xl font-bold text-white mb-6">
@@ -2076,6 +2249,23 @@ export default function SearchForm({ basePath = '/' }: SearchFormProps) {
                               </span>
                             </div>
 
+                            {/* Right, under the rating: trailer */}
+                            <div className="absolute top-8 right-1.5">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  openTrailerModal(mediaType, item.id, title || '');
+                                }}
+                                className="w-8 h-8 rounded-full bg-black/70 hover:bg-red-600 text-white flex items-center justify-center transition-colors"
+                                title="Watch trailer"
+                                aria-label={`Watch trailer for ${title}`}
+                              >
+                                <i className="fas fa-play text-xs"></i>
+                              </button>
+                            </div>
+
                             {/* Bottom-right: watchlist */}
                             <div className="absolute bottom-2 right-1.5" onClick={(e) => e.preventDefault()}>
                               <WatchlistButton
@@ -2096,6 +2286,11 @@ export default function SearchForm({ basePath = '/' }: SearchFormProps) {
                 <p className="text-sm text-gray-500 text-center mt-4">
                   Showing {filteredResults.length.toLocaleString()} of {totalResults > 0 ? totalResults.toLocaleString() : filteredResults.length.toLocaleString()} results
                   {filters.mediaType === 'all' && <span className="ml-1">(movies + TV)</span>}
+                </p>
+              )}
+              {checkingProviders && (
+                <p className="text-sm text-gray-400 text-center mt-2">
+                  <i className="fas fa-spinner fa-spin mr-2"></i>Checking streaming services…
                 </p>
               )}
               {/* Infinite scroll sentinel */}

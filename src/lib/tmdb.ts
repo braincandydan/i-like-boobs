@@ -213,6 +213,25 @@ export async function getWatchProvidersForRegion(
 }
 
 /**
+ * Find the best YouTube trailer for a movie or TV show.
+ * Prefers official trailers, then any trailer, then a teaser. Returns the YouTube video key or null.
+ */
+export async function getTrailerKey(type: 'movie' | 'tv', id: number): Promise<string | null> {
+  try {
+    const data = await fetchFromTMDB(`/${type}/${id}/videos`);
+    const videos: any[] = (data.results || []).filter((v: any) => v.site === 'YouTube' && v.key);
+    const pick =
+      videos.find(v => v.type === 'Trailer' && v.official) ||
+      videos.find(v => v.type === 'Trailer') ||
+      videos.find(v => v.type === 'Teaser');
+    return pick ? pick.key : null;
+  } catch (error) {
+    console.error('Error fetching trailer:', error);
+    return null;
+  }
+}
+
+/**
  * Discover movies or TV shows with filters
  * Uses TMDB discover API with comprehensive filter support
  */
