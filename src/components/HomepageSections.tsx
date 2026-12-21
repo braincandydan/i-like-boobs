@@ -1,8 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
 import { supabase, isSupabaseConfigured, type HomepageSection, type CustomSection } from '../lib/supabase';
-import { fetchFromTMDB, tmdbEndpoints, getImageUrl, discoverWithFilters } from '../lib/tmdb';
+import { fetchFromTMDB, tmdbEndpoints, discoverWithFilters } from '../lib/tmdb';
 import { createUrl } from '../lib/utils';
-import WatchlistButton from './WatchlistButton';
+import MediaCard from './MediaCard';
+import { BrowseBar, BrowseResults } from './BrowseBar';
+import { type BrowseState, DEFAULT_BROWSE_STATE, isFiltered, loadBrowseState, saveBrowseState } from '../lib/browseState';
 import { CURATED_SECTIONS, loadCuratedSection } from '../data/curatedSections';
 
 interface Section {
@@ -120,59 +122,9 @@ function CarouselSection({ section }: { section: Section }) {
         )}
 
         <div ref={carouselRef} className="content-grid">
-          {section.movies.map((movie: any) => {
-            const mediaType = movie.media_type || section.mediaType;
-            const movieId = movie.id;
-            const title = movie.title || movie.name;
-
-            return (
-              <div key={`${movieId}-${mediaType}`} className="movie-card group relative">
-                <a
-                  href={createUrl(`/details?type=${mediaType}&id=${movieId}`)}
-                  className="block"
-                >
-                  {movie.poster_path ? (
-                    <div className="relative">
-                      <img
-                        src={getImageUrl(movie.poster_path, 'w500')}
-                        alt={title}
-                        className="w-full aspect-[2/3] object-cover rounded-lg mb-2 group-hover:scale-105 transition-transform"
-                        loading="lazy"
-                      />
-                      <div className="absolute top-2 right-2 z-10" onClick={(e) => e.preventDefault()}>
-                        <WatchlistButton
-                          movieId={movieId}
-                          mediaType={mediaType}
-                          title={title}
-                          posterPath={movie.poster_path}
-                        />
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="w-full aspect-[2/3] bg-gray-800 rounded-lg mb-2 flex items-center justify-center relative">
-                      <i className="fas fa-image text-gray-600 text-4xl"></i>
-                      <div className="absolute top-2 right-2 z-10" onClick={(e) => e.preventDefault()}>
-                        <WatchlistButton
-                          movieId={movieId}
-                          mediaType={mediaType}
-                          title={title}
-                          posterPath={movie.poster_path}
-                        />
-                      </div>
-                    </div>
-                  )}
-                  <h3 className="text-white font-semibold text-sm truncate group-hover:text-red-600 transition-colors">
-                    {title}
-                  </h3>
-                  {(movie.release_date || movie.first_air_date) && (
-                    <p className="text-gray-400 text-xs">
-                      {new Date(movie.release_date || movie.first_air_date).getFullYear()}
-                    </p>
-                  )}
-                </a>
-              </div>
-            );
-          })}
+          {section.movies.map((movie: any) => (
+            <MediaCard key={`${movie.id}-${movie.media_type || section.mediaType}`} movie={movie} mediaType={section.mediaType} />
+          ))}
           
           {/* Search All Button (curated rows have no database entry for the search page to load) */}
           {!section.curated && (
@@ -200,6 +152,35 @@ export default function HomepageSections() {
   const [loading, setLoading] = useState(true);
   const [heroMovie, setHeroMovie] = useState<any>(null);
   const [hasAttemptedLoad, setHasAttemptedLoad] = useState(false);
+  const [browse, setBrowse] = useState<BrowseState>(DEFAULT_BROWSE_STATE);
+  const [resumed, setResumed] = useState(false);
+  const filtered = isFiltered(browse);
+
+  // Restore the visitor's filters from their last visit
+  useEffect(() => {
+    const saved = loadBrowseState();
+    setBrowse(saved);
+    setResumed(isFiltered(saved));
+  }, []);
+
+  const updateBrowse = (next: BrowseState) => {
+    setBrowse(next);
+    saveBrowseState(next);
+    setResumed(false);
+  };
+
+  // In browse mode the static rows rendered at build time make way for the results grid
+  useEffect(() => {
+    const serverSections = document.getElementById('server-rendered-sections');
+    const recommendations = document.getElementById('static-recommendations');
+    if (filtered) {
+      if (serverSections) serverSections.style.display = 'none';
+      if (recommendations) recommendations.style.display = 'none';
+    } else {
+      if (recommendations) recommendations.style.display = '';
+      if (serverSections && sections.length === 0) serverSections.style.display = '';
+    }
+  }, [filtered, sections.length]);
 
   useEffect(() => {
     console.log('HomepageSections: Component mounted, starting loadSections');
@@ -511,7 +492,7 @@ export default function HomepageSections() {
 
   // Don't show blocking spinner - let server-rendered content show through
   // Only render content once we have sections or heroMovie, or if loading is complete
-  if (!hasAttemptedLoad || (loading && sections.length === 0 && !heroMovie)) {
+  if (!filtered && (!hasAttemptedLoad || (loading && sections.length === 0 && !heroMovie))) {
     // Still loading - return null so server-rendered content shows
     return null;
   }
@@ -539,7 +520,7 @@ export default function HomepageSections() {
   // 2. Loading is complete
   // 3. We have no sections or hero
   // 4. AND there's no server-rendered fallback content
-  if (!loading && sections.length === 0 && !heroMovie && hasAttemptedLoad && !hasServerContent) {
+  if (!filtered && !loading && sections.length === 0 && !heroMovie && hasAttemptedLoad && !hasServerContent) {
     const hasApiKey = !!import.meta.env.PUBLIC_TMDB_API_KEY;
     
     return (
@@ -629,12 +610,24 @@ export default function HomepageSections() {
         </section>
       )}
 
-      {/* Content Sections */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
-        {sections.map((section) => (
-          <CarouselSection key={section.id} section={section} />
-        ))}
-      </main>
+      <BrowseBar
+        state={browse}
+        onChange={updateBrowse}
+        onClear={() => updateBrowse(DEFAULT_BROWSE_STATE)}
+        filtered={filtered}
+        resumed={resumed}
+      />
+
+      {filtered ? (
+        <BrowseResults state={browse} onClear={() => updateBrowse(DEFAULT_BROWSE_STATE)} />
+      ) : (
+        /* Content Sections */
+        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
+          {sections.map((section) => (
+            <CarouselSection key={section.id} section={section} />
+          ))}
+        </main>
+      )}
     </>
   );
 }

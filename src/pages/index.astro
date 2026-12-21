@@ -121,7 +121,7 @@ const heroMovie = trendingData.results?.[0];
 
   <!-- NotFlix Recommendations (static, always visible — edit src/data/recommendations.json to manage) -->
   {(recMovies.length > 0 || recTV.length > 0) && (
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 space-y-12">
+    <div id="static-recommendations" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 space-y-12">
       {recMovies.length > 0 && (
         <section>
           <h2 class="text-2xl md:text-3xl font-bold mb-6 text-white">
