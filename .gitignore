@@ -32,7 +32,8 @@ Thumbs.db
 Desktop.ini
 
 # Claude Code agent sandbox
-.claude/
+.claude/*
+!.claude/skills/
 
 # IDE / Editor files
 .idea/
@@ -56,6 +57,7 @@ Desktop.ini
 *.md
 README.md
 !CLAUDE.md
+!.claude/skills/**/*.md
 
 # Cleanup scripts (local only)
 cleanup-git.ps1
