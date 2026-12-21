@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NotFlix · Tonight (mockup)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Bodoni+Moda:ital,opsz,wght@0,6..96,600;1,6..96,500;1,6..96,700&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+@property --g1 { syntax: '<color>'; inherits: true; initial-value: #2a2420; }
+@property --g2 { syntax: '<color>'; inherits: true; initial-value: #120f0e; }
+
+:root {
+  --ground: #110f10;
+  --surface: #1b181a;
+  --surface-2: #242024;
+  --line: rgba(244, 238, 228, .12);
+  --line-2: rgba(244, 238, 228, .22);
+  --ink: #f4eee4;
+  --ink-2: #c3baae;
+  --ink-3: #958c81;
+  --red: #e5222b;
+  --red-ink: #fff4f1;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  --display: 'Big Shoulders Display', 'Onest', sans-serif;
+  --ui: 'Onest', system-ui, sans-serif;
+  --serif: 'Bodoni Moda', Georgia, serif;
+  --pad: clamp(16px, 3.4vw, 48px);
+  --max: 1360px;
+}
+* { box-sizing: border-box; }
+html { background: var(--ground); color-scheme: dark; scrollbar-color: #4a4347 var(--ground); }
+body { margin: 0; font: 400 15px/1.45 var(--ui); color: var(--ink); background: var(--ground); -webkit-font-smoothing: antialiased; font-feature-settings: 'tnum' 1; }
+::selection { background: var(--ink); color: var(--ground); }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+svg.i { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+main { overflow-x: clip; }
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad); }
+
+/* ---------- Nav ---------- */
+.nav { position: sticky; top: 0; z-index: 40; height: 64px; background: rgba(17, 15, 16, .82); backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid var(--line); }
+.nav .wrap { height: 100%; display: flex; align-items: center; gap: 36px; }
+.logo { font: 900 30px/1 var(--display); letter-spacing: .01em; color: var(--red); text-transform: uppercase; }
+.nav ul { list-style: none; display: flex; gap: 26px; margin: 0; padding: 0; font-weight: 500; font-size: 14.5px; color: var(--ink-2); }
+.nav ul a { padding: 6px 0; position: relative; }
+.nav ul a:hover { color: var(--ink); }
+.nav ul a[aria-current] { color: var(--ink); }
+.nav ul a[aria-current]::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; background: var(--ink); border-radius: 2px; }
+.nav .right { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+.icon-btn { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; color: var(--ink-2); }
+.icon-btn:hover { background: var(--surface-2); color: var(--ink); }
+.avatar { width: 34px; height: 34px; border-radius: 50%; background: #c9822e; color: #1d120a; font: 700 14px/34px var(--ui); text-align: center; }
+.nav .menu { display: none; }
+
+/* ---------- Stage ---------- */
+.stage {
+  position: relative; isolation: isolate; scroll-margin-top: 64px;
+  min-height: calc(100svh - 64px);
+  display: flex; flex-direction: column;
+  background:
+    linear-gradient(180deg, transparent 55%, var(--ground) 100%),
+    linear-gradient(115deg, var(--g1) 0%, color-mix(in oklab, var(--g1) 55%, var(--g2)) 45%, var(--g2) 100%);
+  transition: --g1 .9s var(--ease), --g2 .9s var(--ease);
+}
+.stage::after { /* projector grain: fixed fine texture, part of the grade */
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .16; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.stage-in { flex: 1; display: flex; flex-direction: column; width: 100%; max-width: var(--max); margin: 0 auto; padding: 22px var(--pad) 0; }
+.stage[data-step="3"] .stage-in { padding-bottom: 40px; }
+
+.stage-top { display: flex; align-items: center; gap: 16px; min-height: 44px; }
+.trail { display: flex; align-items: stretch; gap: 4px; padding: 4px; border-radius: 12px; background: rgba(10, 8, 9, .34); border: 1px solid var(--line); }
+.trail button { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; padding: 6px 14px 6px 12px; border-radius: 9px; min-width: 104px; text-align: left; }
+.trail .k { font-size: 11.5px; font-weight: 600; color: var(--ink-3); letter-spacing: .02em; display: flex; gap: 6px; align-items: center; }
+.trail .k b { width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center; font-size: 10.5px; border: 1px solid var(--line-2); color: var(--ink-2); }
+.trail .v { font-size: 13.5px; font-weight: 600; color: var(--ink-2); max-width: 170px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trail .v.blank { color: var(--ink-3); font-weight: 500; }
+.trail button:hover { background: rgba(244, 238, 228, .07); }
+.trail button[aria-current] { background: var(--ink); }
+.trail button[aria-current] .k, .trail button[aria-current] .v { color: #17130f; }
+.trail button[aria-current] .k b { border-color: #17130f; color: #17130f; }
+.trail button.done .k b { background: rgba(244, 238, 228, .9); color: #17130f; border-color: transparent; }
+
+.controls { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.seg { display: inline-flex; padding: 3px; border-radius: 10px; background: rgba(10, 8, 9, .34); border: 1px solid var(--line); }
+.seg button { padding: 7px 14px; border-radius: 7px; font-weight: 600; font-size: 13.5px; color: var(--ink-2); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: #17130f; }
+.seg button:not([aria-pressed="true"]):hover { color: var(--ink); }
+.pill { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 13px; border-radius: 10px; font-weight: 600; font-size: 13.5px; color: var(--ink-2); border: 1px solid var(--line); background: rgba(10, 8, 9, .34); }
+.pill:hover { color: var(--ink); border-color: var(--line-2); }
+.pill svg.i { width: 16px; height: 16px; }
+.lang-wrap { position: relative; }
+.pop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; width: 260px; padding: 8px; border-radius: 14px; background: #221e21; border: 1px solid var(--line-2); box-shadow: 0 24px 60px rgba(0, 0, 0, .5); display: none; }
+.pop.open { display: block; animation: pop .25s var(--ease); }
+@keyframes pop { from { opacity: 0; transform: translateY(-6px); } }
+.pop h4 { margin: 6px 10px 8px; font-size: 12px; font-weight: 600; color: var(--ink-3); }
+.pop label { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 9px; font-weight: 500; cursor: pointer; }
+.pop label:hover { background: rgba(244, 238, 228, .06); }
+.pop input { accent-color: #f4eee4; width: 16px; height: 16px; }
+.pop label span:last-child { margin-left: auto; color: var(--ink-3); font-size: 13px; }
+
+.qsub { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 12px; }
+.qsub p { margin: 0 !important; }
+.resume { display: flex; align-items: center; gap: 10px; padding: 5px 5px 5px 14px; border-radius: 12px; background: rgba(10, 8, 9, .4); border: 1px solid var(--line); font-size: 14px; color: var(--ink-2); width: fit-content; max-width: 100%; }
+.resume b { color: var(--ink); font-weight: 600; }
+.resume .act { display: flex; gap: 4px; margin-left: 2px; }
+.resume .act .btn { height: 32px; padding: 0 12px; font-size: 13.5px; }
+.resume .act .x { width: 32px; padding: 0; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 10px; font-weight: 600; font-size: 14px; white-space: nowrap; transition: transform .2s var(--ease), background .2s; }
+.btn:active { transform: scale(.97); }
+.btn.light { background: var(--ink); color: #17130f; }
+.btn.light:hover { background: #fff; }
+.btn.ghost { color: var(--ink-2); }
+.btn.ghost:hover { color: var(--ink); background: rgba(244, 238, 228, .08); }
+.btn.red { background: var(--red); color: var(--red-ink); height: 48px; padding: 0 22px; font-size: 15px; }
+.btn.red:hover { background: #f23039; }
+.btn.line { border: 1px solid var(--line-2); color: var(--ink); }
+.btn.line:hover { background: rgba(244, 238, 228, .08); }
+
+/* Question */
+.q { margin-top: clamp(16px, 3.2vh, 36px); display: grid; grid-template-columns: auto 1fr; column-gap: 18px; align-items: start; }
+.back { grid-row: 1 / span 2; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-2); display: grid; place-items: center; color: var(--ink); margin-top: 8px; }
+.back:hover { background: rgba(244, 238, 228, .1); }
+.back[hidden] { display: none; }
+.q h1 { margin: 0; font: 800 clamp(44px, 5vw, 68px)/.92 var(--display); text-transform: uppercase; letter-spacing: -.005em; text-wrap: balance; }
+.q h1 em { font: italic 500 .62em/1 var(--serif); text-transform: none; letter-spacing: 0; display: block; margin-bottom: .18em; color: var(--ink-2); }
+.q p { margin: 12px 0 0; color: var(--ink-2); font-size: 16px; max-width: 60ch; }
+.q p kbd { font: 600 12px var(--ui); padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line-2); color: var(--ink-2); }
+.q.noback { grid-template-columns: 1fr; }
+
+.body { margin-top: clamp(18px, 3vh, 30px); }
+.anim-in > * { animation: rise .6s var(--ease) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+
+/* Mood cards */
+.moods { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.mood {
+  --m1: #444; --m2: #222;
+  position: relative; overflow: hidden; isolation: isolate;
+  height: clamp(124px, 15.5vh, 156px); border-radius: 16px; text-align: left;
+  padding: 16px 18px; display: flex; flex-direction: column; justify-content: flex-end;
+  background: linear-gradient(150deg, var(--m1), var(--m2));
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .08) inset, 0 10px 30px rgba(0, 0, 0, .25);
+  transition: transform .35s var(--ease), box-shadow .35s var(--ease), opacity .35s, filter .35s;
+}
+.mood:hover { transform: translateY(-3px); box-shadow: 0 1px 0 rgba(255, 255, 255, .12) inset, 0 18px 40px rgba(0, 0, 0, .35); }
+.mood .nm { font: 800 clamp(24px, 2.3vw, 32px)/.95 var(--display); text-transform: uppercase; color: var(--mi, #fff); max-width: 62%; text-wrap: balance; }
+.mood .ds { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 6px; font-size: 13px; line-height: 1.3; color: var(--mi2, rgba(255,255,255,.78)); max-width: 58%; }
+.mood .ct { position: absolute; top: 14px; left: 18px; font-size: 12px; font-weight: 600; color: var(--mi2, rgba(255,255,255,.78)); }
+.mood .key { position: absolute; top: 12px; right: 14px; font: 600 11px var(--ui); width: 20px; height: 20px; display: grid; place-items: center; border-radius: 5px; border: 1px solid rgba(255,255,255,.28); color: var(--mi2, rgba(255,255,255,.8)); }
+.mood .fan { position: absolute; right: 12px; bottom: -22px; width: 42%; height: 100%; z-index: -1; }
+.mood .fan .poster { position: absolute; width: 46%; bottom: 0; box-shadow: 0 10px 24px rgba(0, 0, 0, .45); transition: transform .45s var(--ease); }
+.mood .fan .poster:nth-child(1) { right: 44%; transform: rotate(-9deg) translateY(4px); }
+.mood .fan .poster:nth-child(2) { right: 22%; transform: rotate(-1deg) translateY(-6px); z-index: 2; }
+.mood .fan .poster:nth-child(3) { right: 0; transform: rotate(8deg) translateY(2px); z-index: 1; }
+.mood:hover .fan .poster:nth-child(1) { transform: rotate(-13deg) translate(-6px, -2px); }
+.mood:hover .fan .poster:nth-child(2) { transform: rotate(-1deg) translateY(-12px); }
+.mood:hover .fan .poster:nth-child(3) { transform: rotate(12deg) translate(6px, -2px); }
+.mood[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 3px; }
+.moods.has-pick .mood[aria-pressed="false"] { opacity: .5; filter: saturate(.6); }
+.more-moods { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-3); }
+.more-moods > span { margin-right: 4px; }
+
+.chip { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-2); font-weight: 600; font-size: 14px; color: var(--ink); background: rgba(10, 8, 9, .25); transition: background .2s, border-color .2s, color .2s; }
+.chip:hover { border-color: rgba(244, 238, 228, .45); }
+.chip .n { font-weight: 500; color: var(--ink-3); font-size: 13px; }
+.chip[aria-pressed="true"] { background: var(--ink); color: #17130f; border-color: var(--ink); }
+.chip[aria-pressed="true"] .n { color: #5b524a; }
+.chip .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+
+/* Theme cards */
+.themes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 1080px; }
+.theme { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 14px; text-align: left; padding: 16px 18px; border-radius: 14px; background: rgba(10, 8, 9, .32); border: 1px solid var(--line); transition: background .25s, border-color .25s, transform .3s var(--ease); min-height: 84px; }
+.theme:hover { border-color: var(--line-2); background: rgba(10, 8, 9, .45); transform: translateY(-2px); }
+.theme .tl { font: 800 25px/1 var(--display); text-transform: uppercase; letter-spacing: .005em; }
+.theme .eg { grid-column: 1; font-size: 13px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.theme .tc { grid-row: 1 / span 2; grid-column: 2; font-size: 13px; font-weight: 600; color: var(--ink-2); display: flex; align-items: center; gap: 10px; }
+.theme .box { width: 24px; height: 24px; border-radius: 7px; border: 1.5px solid var(--line-2); display: grid; place-items: center; }
+.theme .box svg { width: 14px; height: 14px; opacity: 0; }
+.theme[aria-pressed="true"] { background: var(--ink); color: #17130f; border-color: var(--ink); }
+.theme[aria-pressed="true"] .eg { color: #5b524a; }
+.theme[aria-pressed="true"] .tc { color: #3a332d; }
+.theme[aria-pressed="true"] .box { background: #17130f; border-color: #17130f; color: var(--ink); }
+.theme[aria-pressed="true"] .box svg { opacity: 1; }
+.theme:disabled { opacity: .38; cursor: not-allowed; transform: none; }
+.step-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 20px; }
+.step-actions .note { font-size: 13.5px; color: var(--ink-3); }
+.allany { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--ink-2); }
+.allany .seg button { padding: 5px 11px; font-size: 13px; }
+.morebox { margin-top: 16px; padding: 16px; border-radius: 14px; background: rgba(10, 8, 9, .3); border: 1px solid var(--line); max-width: 1080px; }
+.search { display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 14px; border-radius: 10px; background: rgba(0, 0, 0, .3); border: 1px solid var(--line); margin-bottom: 12px; }
+.search input { flex: 1; background: none; border: 0; outline: 0; color: var(--ink); font: 500 15px var(--ui); caret-color: var(--ink); }
+.search input::placeholder { color: var(--ink-3); }
+.morebox .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Not tonight */
+.nt { display: grid; grid-template-columns: 1.35fr 1fr; gap: 28px 44px; max-width: 1180px; }
+.grp h3 { margin: 0 0 12px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.grp h3 small { font-weight: 500; color: var(--ink-3); margin-left: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.no { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 11px; border-radius: 999px; border: 1px dashed var(--line-2); color: var(--ink-2); font-weight: 600; font-size: 14px; background: rgba(10, 8, 9, .22); }
+.no svg.i { width: 17px; height: 17px; color: var(--ink-3); }
+.no:hover { color: var(--ink); border-color: rgba(244, 238, 228, .45); }
+.no[aria-pressed="true"] { border-style: solid; border-color: #ff8f7a; color: #ffd9cf; background: rgba(229, 34, 43, .2); }
+.no[aria-pressed="true"] svg.i { color: #ff8f7a; }
+.no:disabled { opacity: .42; cursor: not-allowed; }
+.no .why { font-weight: 500; font-size: 12px; color: var(--ink-3); }
+.opt { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 15px; border-radius: 10px; border: 1px solid var(--line); background: rgba(10, 8, 9, .22); font-weight: 600; font-size: 14px; color: var(--ink-2); }
+.opt small { font-weight: 500; color: var(--ink-3); font-size: 12.5px; }
+.opt:hover { color: var(--ink); border-color: var(--line-2); }
+.opt[aria-pressed="true"] { background: var(--ink); color: #17130f; border-color: var(--ink); }
+.opt[aria-pressed="true"] small { color: #5b524a; }
+.nt-go { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.nt-go .note { color: var(--ink-3); font-size: 13.5px; }
+
+/* ---------- Live strip ---------- */
+.strip { margin-top: auto; padding: 20px 0 24px; }
+.strip-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 12px; }
+.strip-head h2 { margin: 0; font: 800 24px/1 var(--display); text-transform: uppercase; letter-spacing: .01em; }
+.strip-head .count { font-size: 14px; color: var(--ink-2); }
+.strip-head .count b { color: var(--ink); font-weight: 600; }
+.strip-head .why { font-size: 13px; color: var(--ink-3); }
+.strip-head .btn { margin-left: auto; align-self: center; }
+.tickets { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.ticket { display: grid; grid-template-columns: 62px 1fr; gap: 12px; align-items: center; padding: 10px; border-radius: 12px; background: rgba(12, 10, 11, .62); border: 1px solid var(--line); text-align: left; min-width: 0; transition: background .2s, transform .3s var(--ease); }
+.ticket:hover { background: rgba(28, 24, 26, .9); transform: translateY(-2px); }
+.ticket .poster { width: 62px; border-radius: 5px; }
+.ticket .tt { font-weight: 700; font-size: 14.5px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ticket .mt { font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+.reason { font-size: 12.5px; line-height: 1.35; color: var(--ink-3); margin-top: 5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.reason .hit { color: var(--ink); font-weight: 600; }
+.reason .gem { color: #f2c57c; font-weight: 600; }
+.deal { animation: deal .55s var(--ease) both; }
+@keyframes deal { from { opacity: 0; transform: translateY(18px) scale(.98); } }
+.strip-empty { padding: 18px; border-radius: 12px; border: 1px dashed var(--line-2); color: var(--ink-2); font-size: 14px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+/* ---------- Results ---------- */
+.res-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 24px; }
+.res-head h1 { margin: 0; font: 800 clamp(38px, 4vw, 56px)/.95 var(--display); text-transform: uppercase; text-wrap: balance; max-width: 26ch; }
+.res-head h1 span { color: var(--ink-2); }
+.res-head .right { margin-left: auto; display: flex; gap: 10px; }
+.summary { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tag { display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 6px 0 12px; border-radius: 999px; background: rgba(244, 238, 228, .12); font-size: 13.5px; font-weight: 600; }
+.tag.neg { background: rgba(229, 34, 43, .2); color: #ffd9cf; }
+.tag button { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; color: var(--ink-2); }
+.tag button:hover { background: rgba(244, 238, 228, .16); color: var(--ink); }
+.tag button svg { width: 14px; height: 14px; }
+.sortbar { margin-top: 22px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.sortbar .label { font-size: 13px; color: var(--ink-3); }
+.sortbar .seg button { font-size: 13px; padding: 6px 12px; }
+.sortbar .expl { font-size: 13px; color: var(--ink-3); flex: 1; min-width: 240px; }
+.grid { margin-top: 22px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 30px 18px; }
+.card { position: relative; min-width: 0; }
+.card > a { display: block; border-radius: 8px; }
+.card .poster { width: 100%; border-radius: 8px; transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
+.card > a:hover .poster { transform: translateY(-4px); box-shadow: 0 18px 36px rgba(0, 0, 0, .45); }
+.card .tt { margin-top: 10px; font-weight: 700; font-size: 15px; line-height: 1.25; }
+.card .mt { font-size: 12.5px; color: var(--ink-3); margin-top: 3px; display: flex; gap: 6px; flex-wrap: wrap; }
+.card .mt .r { color: var(--ink-2); font-weight: 600; }
+.card .log { font-size: 13px; color: var(--ink-2); margin-top: 6px; line-height: 1.35; }
+.card .acts { display: flex; gap: 6px; margin-top: 10px; }
+.mini { white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line); font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+.mini svg.i { width: 14px; height: 14px; }
+.mini:hover { color: var(--ink); border-color: var(--line-2); background: rgba(244, 238, 228, .06); }
+.empty { margin-top: 26px; padding: 28px; border-radius: 16px; border: 1px dashed var(--line-2); max-width: 760px; }
+.empty h3 { margin: 0 0 6px; font: 800 30px/1 var(--display); text-transform: uppercase; }
+.empty p { margin: 0 0 16px; color: var(--ink-2); }
+
+/* ---------- Posters (typographic stand-ins) ---------- */
+.poster { position: relative; aspect-ratio: 2 / 3; overflow: hidden; container-type: inline-size; background: var(--p1); color: var(--pi); border-radius: 6px; isolation: isolate; }
+.poster::before { content: ''; position: absolute; inset: 0; z-index: -1; }
+.poster::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07), inset 0 -30cqw 40cqw -20cqw rgba(0, 0, 0, .28); border-radius: inherit; }
+.m-sun::before { background: radial-gradient(circle at 50% 36%, var(--p2) 0 27cqw, transparent 27.5cqw); }
+.m-band::before { background: linear-gradient(180deg, transparent 30%, var(--p2) 30% 47%, transparent 47%); }
+.m-split::before { background: linear-gradient(160deg, transparent 54%, var(--p2) 54%); }
+.m-stripes::before { background: repeating-linear-gradient(90deg, var(--p2) 0 3cqw, transparent 3cqw 9cqw); opacity: .55; -webkit-mask: linear-gradient(180deg, #000 0 52%, transparent 70%); mask: linear-gradient(180deg, #000 0 52%, transparent 70%); }
+.m-frame::before { inset: 4cqw; border: 1.2cqw solid var(--p2); }
+.m-frame .pt, .m-frame .py { left: 11cqw; right: 11cqw; } .m-frame .pn { top: 10cqw; left: 11cqw; } .m-frame .py { bottom: 8cqw; } .m-frame .pt { bottom: 16cqw; }
+.m-dot::before { background: radial-gradient(circle at 74% 22%, var(--p2) 0 9cqw, transparent 9.4cqw), radial-gradient(circle, color-mix(in oklab, var(--p2) 40%, transparent) 0 1cqw, transparent 1.2cqw) 0 0 / 8cqw 8cqw; }
+.m-arch::before { background: radial-gradient(ellipse 46cqw 62cqw at 50% 66%, var(--p2) 0 99%, transparent 100%); }
+.poster .pt { position: absolute; left: 8cqw; right: 8cqw; bottom: 13cqw; overflow-wrap: anywhere; }
+.poster .py { position: absolute; left: 8cqw; bottom: 5.5cqw; font: 600 6cqw/1 var(--ui); opacity: .75; letter-spacing: .04em; }
+.poster .pn { position: absolute; top: 7cqw; left: 8cqw; right: 8cqw; font: 600 5.4cqw/1.1 var(--ui); letter-spacing: .12em; text-transform: uppercase; opacity: .72; }
+.v-marq .pt { font: 900 var(--fs, 19cqw)/.86 var(--display); text-transform: uppercase; letter-spacing: -.005em; }
+.v-serif .pt { font: italic 700 var(--fs, 16cqw)/.92 var(--serif); letter-spacing: -.01em; }
+.v-grot .pt { font: 700 var(--fs, 15cqw)/.92 var(--ui); letter-spacing: -.04em; text-transform: lowercase; }
+.v-top .pt { top: 18cqw; bottom: auto; }
+.lang-badge { position: absolute; top: 6cqw; right: 6cqw; z-index: 3; font: 700 5.5cqw/1 var(--ui); padding: 1.8cqw 2.6cqw; border-radius: 2cqw; background: rgba(0, 0, 0, .55); color: #fff; letter-spacing: .06em; }
+
+/* ---------- Home rows (below the stage) ---------- */
+.home { padding: 34px 0 40px; }
+.row { margin-top: 56px; }
+.row:first-child { margin-top: 0; }
+.row-head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 16px; }
+.row-head h2 { margin: 0; font: 800 34px/1 var(--display); text-transform: uppercase; }
+.row-head p { margin: 0; color: var(--ink-3); font-size: 14px; }
+.row-head .open { margin-left: auto; font-size: 14px; font-weight: 600; color: var(--ink-2); display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
+.row-head .open:hover { color: var(--ink); }
+.feature { display: grid; grid-template-columns: 1.25fr 1fr; gap: 0; border-radius: 20px; overflow: hidden; background: #0d2122; min-height: 380px; }
+.feature .art { position: relative; overflow: hidden; background: linear-gradient(120deg, #0b2a2c, #164447 60%, #0a1d1f); }
+.feature .art .poster { position: absolute; width: 34%; top: 50%; transform: translateY(-50%) rotate(-3deg); box-shadow: 0 30px 60px rgba(0, 0, 0, .55); }
+.feature .art .poster.a { left: 8%; }
+.feature .art .poster.b { left: 36%; transform: translateY(-46%) rotate(2deg); width: 30%; opacity: .55; filter: saturate(.7); }
+.feature .art .poster.c { left: 60%; transform: translateY(-42%) rotate(6deg); width: 27%; opacity: .32; filter: saturate(.5); }
+.feature .txt { padding: 40px 44px; display: flex; flex-direction: column; justify-content: center; background: #0c1b1c; }
+.feature .txt .lbl { font-size: 13px; font-weight: 600; color: #8cc9bf; }
+.feature h3 { margin: 10px 0 6px; font: 900 64px/.9 var(--display); text-transform: uppercase; }
+.feature .meta { color: var(--ink-2); font-size: 14px; }
+.feature .blurb { margin: 16px 0 0; color: var(--ink-2); font-size: 16px; max-width: 46ch; }
+.feature .acts { margin-top: 24px; display: flex; gap: 10px; flex-wrap: wrap; }
+.scroller { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 5 * 18px) / 6); gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; scrollbar-width: thin; }
+.scroller > * { scroll-snap-align: start; }
+.top10 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px 22px; counter-reset: n; }
+.top10 a { display: grid; grid-template-columns: 54px 64px 1fr; align-items: center; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.top10 a:hover .tt { text-decoration: underline; text-underline-offset: 3px; }
+.top10 .num { font: 900 54px/1 var(--display); color: transparent; -webkit-text-stroke: 1.4px var(--ink-3); text-align: right; }
+.top10 .poster { width: 64px; border-radius: 5px; }
+.top10 .tt { font-weight: 700; font-size: 14.5px; line-height: 1.25; }
+.top10 .mt { font-size: 12.5px; color: var(--ink-3); margin-top: 3px; }
+.top10.cols2 { grid-template-columns: repeat(2, 1fr); }
+footer { border-top: 1px solid var(--line); padding: 28px 0 90px; color: var(--ink-3); font-size: 13px; }
+footer .wrap { display: flex; gap: 20px; flex-wrap: wrap; justify-content: space-between; }
+
+/* Toast + mobile peek */
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 30px); opacity: 0; visibility: hidden; pointer-events: none; z-index: 60; display: flex; align-items: center; gap: 14px; padding: 10px 10px 10px 18px; border-radius: 12px; background: var(--ink); color: #17130f; font-weight: 600; font-size: 14px; box-shadow: 0 18px 40px rgba(0, 0, 0, .5); transition: transform .45s var(--ease), opacity .3s, visibility .3s; }
+.toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; pointer-events: auto; }
+.toast button { height: 34px; padding: 0 12px; border-radius: 8px; background: #17130f; color: var(--ink); font-weight: 600; }
+.peek { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* ---------- Tablet ---------- */
+@media (max-width: 1180px) {
+  .nav ul { gap: 18px; }
+  .tickets { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tickets > :nth-child(n+4) { display: none; }
+  .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .top10 { grid-template-columns: repeat(3, 1fr); }
+  .scroller { grid-auto-columns: calc((100% - 3 * 18px) / 4); }
+}
+@media (max-width: 980px) {
+  .nav ul { display: none; }
+  .nav .menu { display: grid; }
+  .stage-top { flex-wrap: wrap; }
+  .controls { margin-left: 0; }
+  .trail { order: 2; width: 100%; }
+  .trail button { flex: 1; min-width: 0; }
+  .moods { grid-template-columns: repeat(2, 1fr); }
+  .themes { grid-template-columns: repeat(2, 1fr); }
+  .nt { grid-template-columns: 1fr; }
+  .feature { grid-template-columns: 1fr; }
+  .feature .art { min-height: 300px; }
+}
+
+/* ---------- Phone ---------- */
+@media (max-width: 640px) {
+  html { scroll-padding-bottom: 110px; }
+  body { font-size: 14.5px; }
+  .nav { height: 56px; }
+  .nav .wrap { gap: 8px; }
+  .logo { font-size: 26px; }
+  .nav .right { gap: 2px; }
+  .nav .avatar { display: none; }
+  .stage { min-height: calc(100svh - 56px); }
+  .stage-in { padding-top: 14px; }
+  .stage-top { gap: 10px; }
+  .controls { width: 100%; }
+  .controls .seg { flex: none; }
+  .controls .startover span { display: none; }
+  .controls .startover { margin-left: auto; padding: 0 11px; }
+  .lang-wrap .pill span.lbl-long { display: none; }
+  .trail { padding: 3px; gap: 2px; }
+  .trail button { padding: 6px 8px; min-width: 0; }
+  .trail .k { font-size: 11px; gap: 5px; }
+  .trail .k b { display: none; }
+  .trail .v { font-size: 12.5px; max-width: 100%; }
+  .pop { right: auto; left: 0; }
+  .qsub { gap: 12px; }
+  .resume { font-size: 13px; width: 100%; padding-left: 12px; }
+  .resume > span:first-child { flex: 1; min-width: 0; }
+  .q { margin-top: 18px; column-gap: 12px; }
+  .back { width: 38px; height: 38px; margin-top: 2px; }
+  .q h1 { font-size: 42px; }
+  .q p { font-size: 14.5px; margin-top: 8px; }
+  .q p .kbd-hint { display: none; }
+  .body { margin-top: 16px; }
+  .moods { gap: 10px; }
+  .mood { height: 118px; padding: 12px 13px; border-radius: 14px; }
+  .mood .nm { font-size: 21px; max-width: 100%; }
+  .mood .ds { display: none; }
+  .mood .key { display: none; }
+  .mood .ct { top: 11px; left: 13px; font-size: 11.5px; }
+  .mood { height: 128px; }
+  .mood .fan { width: 50%; height: 80px; right: 6px; top: -22px; bottom: auto; }
+  .mood .fan .poster { width: 40%; bottom: auto; top: 0; }
+  .more-moods { gap: 7px; }
+  .more-moods > span { width: 100%; }
+  .chip { height: 36px; padding: 0 12px; font-size: 13.5px; }
+  .themes { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .theme { padding: 12px 13px; min-height: 76px; grid-template-columns: 1fr; }
+  .theme .tl { font-size: 21px; }
+  .theme .tc { grid-row: auto; grid-column: 1; font-size: 12px; }
+  .theme .box { position: absolute; top: 10px; right: 10px; width: 20px; height: 20px; }
+  .theme .eg { font-size: 12px; }
+  .nt { gap: 22px; }
+  .no, .opt { height: 38px; font-size: 13.5px; }
+  .strip { display: none; }
+  .stage { padding-bottom: 92px; }
+  .stage[data-step="3"] { padding-bottom: 0; }
+  .peek { display: flex; position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 50; align-items: center; gap: 12px; padding: 10px 10px 10px 12px; border-radius: 16px; background: rgba(24, 21, 23, .94); backdrop-filter: blur(16px); border: 1px solid var(--line-2); box-shadow: 0 18px 40px rgba(0, 0, 0, .55); transition: transform .45s var(--ease); text-align: left; width: auto; }
+  .peek.hide { transform: translateY(140%); }
+  .peek .stack { display: flex; flex: none; }
+  .peek .stack .poster { width: 34px; border-radius: 4px; box-shadow: 0 4px 10px rgba(0, 0, 0, .4); }
+  .peek .stack .poster + .poster { margin-left: -12px; }
+  .peek .t1 { font-weight: 700; font-size: 14.5px; }
+  .peek .t2 { font-size: 12.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .peek .txt { min-width: 0; flex: 1; }
+  .peek .go { flex: none; height: 40px; padding: 0 14px; border-radius: 10px; background: var(--ink); color: #17130f; font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
+  .res-head h1 { font-size: 32px; }
+  .res-head .right { margin-left: 0; width: 100%; }
+  .res-head .right .btn { height: 36px; padding: 0 12px; font-size: 13.5px; }
+  .sortbar .label { display: none; }
+  .sortbar .expl { font-size: 12.5px; min-width: 0; }
+  .summary { margin-top: 14px; }
+  .sortbar { margin-top: 14px; }
+  .summary { flex-wrap: nowrap; overflow-x: auto; margin-right: calc(-1 * var(--pad)); padding-right: var(--pad); scrollbar-width: none; }
+  .tag { flex: none; }
+  .sortbar { gap: 10px; }
+  .sortbar .seg { overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+  .sortbar .seg button { white-space: nowrap; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 14px; }
+  .card .log { display: none; }
+  .card .acts .mini span { display: none; }
+  .card .acts .mini { width: 34px; justify-content: center; padding: 0; }
+  .home { padding-top: 26px; }
+  .row { margin-top: 44px; }
+  .row-head { flex-wrap: wrap; gap: 4px 12px; }
+  .row-head h2 { font-size: 28px; }
+  .row-head p { width: 100%; order: 3; }
+  .feature { border-radius: 16px; }
+  .feature .art { min-height: 230px; }
+  .feature .txt { padding: 22px 20px 24px; }
+  .feature h3 { font-size: 46px; }
+  .feature .blurb { font-size: 14.5px; }
+  .scroller { grid-auto-columns: 40%; gap: 12px; margin-right: calc(-1 * var(--pad)); padding-right: var(--pad); }
+  .top10, .top10.cols2 { grid-template-columns: 1fr; gap: 0; }
+  .top10 a { grid-template-columns: 40px 52px 1fr; }
+  .top10 .num { font-size: 42px; }
+  .top10 .poster { width: 52px; }
+  .toast { bottom: 96px; width: calc(100% - 28px); justify-content: space-between; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8 12h8"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.6 2.6 14.4 0 17M12 3.5c-2.6 2.6-2.6 14.4 0 17"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-like" viewBox="0 0 24 24"><rect x="4" y="8" width="11" height="12" rx="2"/><path d="M8 4h10a2 2 0 0 1 2 2v10"/></symbol>
+  <symbol id="i-nope" viewBox="0 0 24 24"><path d="M3 12s3.5-6.5 9-6.5c1.7 0 3.2.6 4.5 1.4M21 12s-3.5 6.5-9 6.5c-1.7 0-3.2-.6-4.5-1.4"/><path d="M4 20L20 4"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M4 7h3.5c4.5 0 4.5 10 9 10H20M4 17h3.5c1.6 0 2.6-1.3 3.4-3M20 7h-3.5c-1.6 0-2.6 1.3-3.4 3"/><path d="M17.5 4.5L20 7l-2.5 2.5M17.5 14.5L20 17l-2.5 2.5"/></symbol>
+</svg>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#" aria-label="NotFlix home">NotFlix</a>
+    <nav aria-label="Primary">
+      <ul>
+        <li><a href="#" aria-current="page">Home</a></li>
+        <li><a href="#">Movies</a></li>
+        <li><a href="#">TV Shows</a></li>
+        <li><a href="#">Find</a></li>
+        <li><a href="#">Live</a></li>
+        <li><a href="#">Watchlist</a></li>
+      </ul>
+    </nav>
+    <div class="right">
+      <button class="icon-btn" aria-label="Search"><svg class="i"><use href="#i-search"/></svg></button>
+      <div class="avatar" aria-label="Your profile">J</div>
+      <button class="icon-btn menu" aria-label="Menu"><svg class="i"><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="stage" id="tonight" aria-label="Find something for tonight">
+    <div class="stage-in">
+      <div class="stage-top">
+        <nav class="trail" id="trail" aria-label="Your answers"></nav>
+        <div class="controls">
+          <div class="seg" role="group" aria-label="Movies or TV">
+            <button id="t-movie" aria-pressed="true">Movies</button>
+            <button id="t-tv" aria-pressed="false">TV shows</button>
+          </div>
+          <div class="lang-wrap">
+            <button class="pill" id="langBtn" aria-expanded="false" aria-controls="langPop"><svg class="i"><use href="#i-globe"/></svg><span id="langLbl">English</span></button>
+            <div class="pop" id="langPop" role="dialog" aria-label="Languages">
+              <h4>Show titles in</h4>
+              <div id="langList"></div>
+            </div>
+          </div>
+          <button class="pill startover" id="startOver"><svg class="i"><use href="#i-reset"/></svg><span>Start over</span></button>
+        </div>
+      </div>
+      <div id="stepArea"></div>
+      <div class="strip" id="strip" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <div class="home wrap" id="home"></div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>NotFlix · design mockup with sample data. Titles, ratings and vote counts are illustrative.</span>
+    <span>Film and TV data from The Movie Database (TMDB). This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
+  </div>
+</footer>
+
+<button class="peek hide" id="peek" aria-live="polite"></button>
+<div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastUndo">Undo</button></div>
+
+<script>
+/* ======================= Vocabulary ======================= */
+const MOODS = [
+  { id: 'cozy',  label: 'Cozy & feel-good', ds: 'Warm, kind, low stakes', g1: '#b8732a', g2: '#2a170b', m1: '#d68f3c', m2: '#6a3a14', mi: '#fff3e2' },
+  { id: 'funny', label: 'Laugh-out-loud', ds: 'Comedies that land', g1: '#b8962a', g2: '#221b09', m1: '#e5c14a', m2: '#9a6f12', mi: '#241a04', mi2: 'rgba(36,26,4,.78)' },
+  { id: 'edge',  label: 'Edge of your seat', ds: 'Tension you can feel', g1: '#2d5876', g2: '#0b141c', m1: '#3d7397', m2: '#13283a', mi: '#eef6fb' },
+  { id: 'dark',  label: 'Dark & twisty', ds: 'Twists, liars, neo-noir', g1: '#13504c', g2: '#071312', m1: '#1d6f68', m2: '#0a2725', mi: '#e6f6f2' },
+  { id: 'mind',  label: 'Mind-bending', ds: 'Loops, realities, puzzles', g1: '#4f3494', g2: '#110b20', m1: '#6c4cc0', m2: '#25174a', mi: '#f1ecff' },
+  { id: 'epic',  label: 'Epic & sweeping', ds: 'Big worlds, long journeys', g1: '#9a4a1f', g2: '#1f0e06', m1: '#c2652e', m2: '#4d220c', mi: '#fff0e4' },
+  { id: 'cry',   label: 'Have a good cry', ds: 'Earned, not manipulative', g1: '#4b5f7a', g2: '#0e131b', m1: '#6880a0', m2: '#26334a', mi: '#eef3fa' },
+  { id: 'scary', label: 'Scary', ds: 'Dread, jumps, hauntings', g1: '#5e1418', g2: '#120506', m1: '#86222a', m2: '#2c080b', mi: '#ffeceb' },
+  { id: 'romantic', label: 'Romantic', g1: '#93385a', g2: '#1d0912', c: '#c45a82' },
+  { id: 'adrenaline', label: 'Adrenaline', g1: '#a8401c', g2: '#200b05', c: '#e0632e' },
+  { id: 'thoughtful', label: 'Thought-provoking', g1: '#3f5a3a', g2: '#0d140c', c: '#6f925f' },
+  { id: 'weird', label: 'Weird & wonderful', g1: '#6b7424', g2: '#14150a', c: '#b0bd45' },
+];
+const MOOD = Object.fromEntries(MOODS.map(m => [m.id, m]));
+const THEMES = {
+  heist: 'Heist & con', 'time-travel': 'Time travel', survival: 'Survival', revenge: 'Revenge', whodunit: 'Whodunit',
+  'serial-killer': 'Serial killer', conspiracy: 'Conspiracy', spy: 'Spies', mafia: 'Mob & gangsters', ai: 'AI & robots',
+  dystopia: 'Dystopia', 'post-apocalyptic': 'Post-apocalyptic', space: 'Space', aliens: 'Aliens', zombies: 'Zombies',
+  haunted: 'Ghosts & hauntings', courtroom: 'Courtroom', 'true-story': 'True story', 'coming-of-age': 'Coming of age',
+  'high-school': 'High school', 'road-trip': 'Road trip', 'small-town': 'Small town', friendship: 'Friendship',
+  sports: 'Sports & underdogs', 'single-location': 'Single location', twist: 'Twist ending', disaster: 'Disaster',
+};
+const EXCL = [
+  ['horror', 'Horror'], ['gore', 'Gore'], ['animation', 'Animation'], ['kids', 'Kids & family'],
+  ['sad', 'Sad endings'], ['romance', 'Heavy romance'], ['war', 'War'], ['subs', 'Subtitles'],
+];
+const CONFLICT = { horror: 'scary', romance: 'romantic', sad: 'cry' };
+const LENGTHS = {
+  movie: [['any', 'Any length', ''], ['quick', 'Short', 'under 1h 35m'], ['std', 'Normal', 'up to 2h 10m'], ['long', 'Long haul', '2h 10m+']],
+  tv: [['any', 'Any length', ''], ['quick', 'Quick episodes', 'under 40m'], ['long', 'Hour-long', '40m+']],
+};
+const LANGS = [['en', 'English'], ['ko', 'Korean'], ['es', 'Spanish'], ['fr', 'French'], ['ja', 'Japanese'], ['de', 'German'], ['da', 'Danish']];
+const LANGNAME = Object.fromEntries(LANGS);
+
+/* ======================= Sample catalogue ======================= */
+// palettes: [background, motif, ink]
+const PAL = [
+  ['#1f3b2d', '#c9a54a', '#f1e6c8'], ['#0e1a24', '#3e6e8e', '#e7eef2'], ['#2b0f12', '#8f1d24', '#f3d9c9'],
+  ['#e9dcc4', '#b0472c', '#1d1a17'], ['#16181c', '#d9d2c3', '#ece5d6'], ['#3b2a5e', '#e26d5a', '#f6e8dd'],
+  ['#0d3b3a', '#5fb7a8', '#e4f2ee'], ['#d9a441', '#2a1d10', '#2a1d10'], ['#1a2238', '#f2c14e', '#f7f1e1'],
+  ['#5c1a33', '#f08a8a', '#fbe9ea'], ['#2f3a2a', '#a8b97a', '#eef0e2'], ['#c9542c', '#1c1410', '#fff1e4'],
+  ['#bfd3d9', '#1e3440', '#14232b'], ['#111111', '#d7263d', '#f4efe6'], ['#f0e6d2', '#2d4a6b', '#1b2433'],
+  ['#41265a', '#f2b544', '#fbefd9'],
+];
+const MOTIFS = ['sun', 'band', 'split', 'stripes', 'frame', 'dot', 'arch'];
+const VOICES = ['marq', 'serif', 'grot'];
+let _id = 0;
+const T = [];
+function add(type, t, y, rt, r, v, vibes, themes, ex, lang, log, look) {
+  T.push({ id: ++_id, type, t, y, rt, r, v, vibes, themes, ex, lang: lang || 'en', log, look: look || [] });
+}
+// type, title, year, runtime (min, or episode length for TV), rating, votes (thousands), vibes, themes, flags, lang, logline, [palette, motif, voice]
+add('movie', 'Knives Out', 2019, 130, 7.8, 13.1, ['edge','dark','funny'], ['whodunit','twist'], [], 'en', 'A famous novelist dies; every heir has a motive.', [0,'frame','serif']);
+add('movie', 'Gone Girl', 2014, 149, 7.9, 18.4, ['dark','edge'], ['twist','conspiracy'], [], 'en', 'His wife vanishes. The town decides he did it.', [4,'band','grot']);
+add('movie', 'Prisoners', 2013, 153, 8.1, 11.2, ['dark','edge'], ['whodunit','small-town','revenge'], ['sad'], 'en', 'Two girls go missing. One father stops waiting for police.', [12,'band','marq']);
+add('movie', 'Zodiac', 2007, 157, 7.5, 10.3, ['dark','thoughtful'], ['serial-killer','true-story','conspiracy'], [], 'en', 'A cartoonist can’t let an unsolved case go.', [7,'sun','marq']);
+add('movie', 'Se7en', 1995, 127, 8.4, 21.0, ['dark','edge'], ['serial-killer','twist','whodunit'], ['gore','sad'], 'en', 'Seven deadly sins, seven crime scenes, one week of rain.', [13,'stripes','marq']);
+add('movie', 'Heat', 1995, 170, 7.9, 7.5, ['edge','epic','dark'], ['heist'], [], 'en', 'A master thief and the cop who mirrors him.', [1,'band','marq']);
+add('movie', 'Inside Man', 2006, 129, 7.5, 6.1, ['edge','dark'], ['heist','twist','single-location'], [], 'en', 'The perfect bank robbery, told by the robber.', [4,'split','marq']);
+add('movie', 'Ocean’s Eleven', 2001, 116, 7.4, 11.4, ['funny','edge','cozy'], ['heist','friendship'], [], 'en', 'Eleven charming crooks, three Vegas vaults.', [8,'dot','serif']);
+add('movie', 'The Prestige', 2006, 130, 8.2, 16.2, ['mind','dark'], ['twist','revenge'], [], 'en', 'Two rival magicians, one trick too many.', [2,'arch','serif']);
+add('movie', 'Inception', 2010, 148, 8.4, 37.0, ['mind','adrenaline','epic'], ['heist','twist'], [], 'en', 'A heist inside a dream, inside a dream.', [1,'split','marq']);
+add('movie', 'Memento', 2000, 113, 8.2, 14.6, ['mind','dark'], ['revenge','twist'], [], 'en', 'A man with no short-term memory hunts a killer.', [3,'frame','grot']);
+add('movie', 'Shutter Island', 2010, 138, 8.2, 24.1, ['dark','mind','scary'], ['twist','single-location'], [], 'en', 'A marshal, an asylum, a missing patient.', [10,'band','marq']);
+add('movie', 'Arrival', 2016, 116, 7.6, 18.2, ['mind','thoughtful','cry'], ['aliens'], [], 'en', 'A linguist has to talk to visitors before war does.', [12,'arch','serif']);
+add('movie', 'Ex Machina', 2015, 108, 7.5, 13.4, ['mind','thoughtful','dark'], ['ai','single-location','twist'], [], 'en', 'A coder is asked to judge whether a robot is human.', [4,'sun','grot']);
+add('movie', 'Coherence', 2013, 89, 6.9, 2.1, ['mind','weird'], ['single-location','twist'], [], 'en', 'A comet passes over a dinner party. Reality splits.', [5,'dot','grot']);
+add('movie', 'Primer', 2004, 77, 6.8, 1.6, ['mind'], ['time-travel'], [], 'en', 'Two engineers build a box they don’t understand.', [14,'frame','grot']);
+add('movie', 'Predestination', 2014, 97, 7.4, 6.0, ['mind','dark'], ['time-travel','twist'], [], 'en', 'A time agent’s last job is chasing his own past.', [15,'sun','marq']);
+add('movie', 'Looper', 2012, 113, 6.9, 10.4, ['mind','adrenaline'], ['time-travel'], [], 'en', 'A hitman’s next target is himself, thirty years older.', [11,'split','marq']);
+add('movie', 'Interstellar', 2014, 169, 8.4, 36.0, ['epic','mind','cry'], ['space','time-travel'], [], 'en', 'A father leaves Earth to find humanity a new home.', [1,'sun','marq']);
+add('movie', 'The Martian', 2015, 144, 7.7, 21.0, ['funny','epic','cozy'], ['survival','space'], [], 'en', 'Stranded on Mars, an astronaut science-s his way home.', [11,'sun','marq']);
+add('movie', 'Mad Max: Fury Road', 2015, 121, 7.6, 22.4, ['adrenaline','epic'], ['post-apocalyptic','survival'], [], 'en', 'One long, glorious chase across a burnt-out desert.', [7,'split','marq']);
+add('movie', 'John Wick', 2014, 101, 7.4, 19.3, ['adrenaline'], ['revenge'], [], 'en', 'They killed his dog. Bad decision.', [13,'band','marq']);
+add('movie', 'Paddington 2', 2017, 104, 7.6, 3.1, ['cozy','funny'], ['friendship'], ['kids'], 'en', 'A polite bear is framed for stealing a pop-up book.', [8,'arch','serif']);
+add('movie', 'The Grand Budapest Hotel', 2014, 100, 8.0, 15.2, ['cozy','funny','weird'], ['heist','friendship'], [], 'en', 'A concierge, a lobby boy and a stolen painting.', [9,'frame','serif']);
+add('movie', 'Chef', 2014, 115, 7.0, 3.5, ['cozy'], ['road-trip'], [], 'en', 'A chef quits, buys a food truck, finds his son.', [11,'dot','grot']);
+add('movie', 'Little Miss Sunshine', 2006, 101, 7.3, 7.1, ['cozy','funny'], ['road-trip'], [], 'en', 'A broken family, a yellow van, a child pageant.', [7,'band','grot']);
+add('movie', 'Superbad', 2007, 113, 7.2, 8.0, ['funny'], ['high-school','friendship','coming-of-age'], [], 'en', 'Two best friends, one party, last weeks of school.', [8,'stripes','marq']);
+add('movie', 'Booksmart', 2019, 102, 7.1, 3.0, ['funny','cozy'], ['high-school','coming-of-age','friendship'], [], 'en', 'Two overachievers try to cram four years of fun into one night.', [9,'sun','grot']);
+add('movie', 'The Nice Guys', 2016, 116, 7.1, 6.5, ['funny','edge'], ['conspiracy','friendship'], [], 'en', 'A thug and a hopeless PI in 1977 Los Angeles.', [15,'stripes','serif']);
+add('movie', 'Game Night', 2018, 100, 6.9, 5.0, ['funny'], ['twist'], [], 'en', 'Murder-mystery night turns into an actual kidnapping.', [5,'frame','marq']);
+add('movie', 'Hot Fuzz', 2007, 121, 7.6, 6.0, ['funny'], ['small-town','conspiracy'], ['gore'], 'en', 'London’s best cop is exiled to the safest village in England.', [14,'sun','marq']);
+add('movie', 'About Time', 2013, 123, 7.9, 8.1, ['romantic','cozy','cry'], ['time-travel'], ['romance'], 'en', 'He can relive any day. He uses it to fall in love.', [3,'arch','serif']);
+add('movie', 'Before Sunrise', 1995, 101, 7.8, 4.0, ['romantic','thoughtful'], [], ['romance'], 'en', 'Two strangers, one night walking through Vienna.', [14,'band','serif']);
+add('movie', 'Past Lives', 2023, 106, 7.7, 1.9, ['romantic','cry','thoughtful'], [], ['romance'], 'en', 'Childhood sweethearts meet again, 24 years later.', [12,'frame','serif']);
+add('movie', 'Manchester by the Sea', 2016, 137, 7.1, 5.0, ['cry','thoughtful'], ['small-town'], ['sad'], 'en', 'A janitor goes home to raise his nephew.', [12,'band','grot']);
+add('movie', 'Marriage Story', 2019, 137, 7.7, 7.0, ['cry','thoughtful'], [], [], 'en', 'A divorce, told with love for both sides.', [3,'split','serif']);
+add('movie', 'Hereditary', 2018, 127, 7.3, 8.1, ['scary','dark'], ['haunted'], ['horror','gore'], 'en', 'After grandma dies, the family inherits something.', [13,'arch','grot']);
+add('movie', 'Get Out', 2017, 104, 7.6, 17.0, ['scary','dark','thoughtful'], ['twist'], ['horror'], 'en', 'Meeting the girlfriend’s parents goes very wrong.', [4,'sun','marq']);
+add('movie', 'The Conjuring', 2013, 112, 7.5, 11.0, ['scary'], ['haunted','true-story'], ['horror'], 'en', 'Paranormal investigators take a farmhouse case.', [2,'frame','marq']);
+add('movie', 'The Invitation', 2015, 100, 6.5, 1.5, ['scary','dark','edge'], ['single-location','twist'], ['horror'], 'en', 'A dinner party where something is clearly off.', [6,'frame','grot']);
+add('movie', 'A Quiet Place', 2018, 91, 7.4, 13.5, ['scary','edge'], ['survival','aliens'], ['horror'], 'en', 'If they hear you, they hunt you.', [10,'arch','marq']);
+add('movie', 'Gravity', 2013, 91, 7.2, 14.0, ['edge','epic'], ['survival','space'], [], 'en', 'Debris hits. Two astronauts, no ship.', [4,'sun','grot']);
+add('movie', 'Uncut Gems', 2019, 135, 7.1, 4.5, ['edge'], [], [], 'en', 'A jeweler bets everything on one more score.', [15,'dot','marq']);
+add('movie', 'Blue Ruin', 2013, 90, 6.8, 1.0, ['dark','edge'], ['revenge','small-town'], ['gore'], 'en', 'A drifter takes revenge he is badly unqualified for.', [1,'frame','grot']);
+add('movie', 'Nightcrawler', 2014, 117, 7.7, 10.1, ['dark','edge'], [], [], 'en', 'A night-shift cameraman will do anything for the shot.', [11,'band','marq']);
+add('movie', 'Whiplash', 2014, 107, 8.4, 15.4, ['edge','thoughtful'], [], [], 'en', 'A drummer and the teacher who wants to break him.', [13,'split','marq']);
+add('movie', 'Moneyball', 2011, 133, 7.2, 5.0, ['thoughtful','cozy'], ['sports','true-story'], [], 'en', 'A broke team rebuilds itself on spreadsheets.', [0,'stripes','grot']);
+add('movie', 'The Social Network', 2010, 121, 7.4, 12.0, ['thoughtful','edge'], ['true-story'], [], 'en', 'A dorm-room site, a billion dollars, no friends.', [1,'frame','grot']);
+add('movie', 'Spotlight', 2015, 129, 7.8, 8.0, ['thoughtful'], ['true-story','conspiracy'], [], 'en', 'Reporters uncover a cover-up in their own city.', [14,'band','grot']);
+add('movie', 'Everything Everywhere All at Once', 2022, 140, 7.8, 6.5, ['weird','mind','cry','funny'], [], [], 'en', 'A laundromat owner must save every universe at once.', [5,'sun','grot']);
+add('movie', 'Being John Malkovich', 1999, 113, 7.2, 4.1, ['weird','funny'], [], [], 'en', 'A puppeteer finds a door into an actor’s head.', [7,'frame','serif']);
+add('movie', 'The Lobster', 2015, 119, 6.7, 4.6, ['weird','thoughtful'], ['dystopia'], [], 'en', 'Find a partner in 45 days or become an animal.', [12,'dot','serif']);
+add('movie', 'Edge of Tomorrow', 2014, 113, 7.6, 14.0, ['adrenaline','mind','funny'], ['time-travel','aliens'], [], 'en', 'Die, wake up, fight the same battle again.', [8,'split','marq']);
+add('movie', 'Top Gun: Maverick', 2022, 131, 8.2, 9.0, ['adrenaline','epic'], [], [], 'en', 'Maverick trains the pilots for an impossible run.', [11,'band','marq']);
+add('movie', 'Dune', 2021, 155, 7.8, 13.0, ['epic'], ['space'], [], 'en', 'A noble son on the planet everyone wants.', [7,'arch','marq']);
+add('movie', 'The Fellowship of the Ring', 2001, 179, 8.4, 25.0, ['epic','cozy'], ['friendship'], [], 'en', 'Nine walkers, one ring, a very long road.', [0,'arch','serif']);
+add('movie', 'Annihilation', 2018, 115, 6.4, 7.0, ['mind','weird','scary'], ['aliens'], [], 'en', 'Five scientists walk into the Shimmer.', [6,'sun','grot']);
+add('movie', 'Children of Men', 2006, 109, 7.6, 7.0, ['dark','thoughtful','edge'], ['dystopia','survival'], [], 'en', 'No child has been born in eighteen years. Until now.', [4,'band','marq']);
+add('movie', 'Hell or High Water', 2016, 102, 7.3, 4.3, ['edge','dark'], ['heist','small-town'], [], 'en', 'Two brothers rob the bank that’s robbing them.', [7,'sun','marq']);
+add('movie', 'Logan Lucky', 2017, 118, 6.7, 3.0, ['funny','cozy'], ['heist','small-town'], [], 'en', 'Hapless siblings plan a NASCAR race-day robbery.', [9,'stripes','marq']);
+add('movie', 'Baby Driver', 2017, 113, 7.3, 15.0, ['adrenaline','funny'], ['heist'], [], 'en', 'A getaway driver who lives by his playlist.', [5,'stripes','grot']);
+add('movie', 'Sicario', 2015, 121, 7.4, 8.8, ['edge','dark'], [], [], 'en', 'An FBI agent is pulled into a border war.', [11,'band','marq']);
+add('movie', 'Parasite', 2019, 133, 8.5, 18.0, ['dark','funny','thoughtful'], ['twist','heist'], [], 'ko', 'A poor family cons its way into a rich home.', [4,'band','grot']);
+add('movie', 'Oldboy', 2003, 120, 8.2, 8.0, ['dark','edge'], ['revenge','twist'], ['gore'], 'ko', 'Locked up for 15 years without a reason.', [13,'sun','marq']);
+add('movie', 'The Handmaiden', 2016, 145, 8.2, 3.0, ['dark','romantic'], ['heist','twist'], ['romance'], 'ko', 'A con artist, an heiress, and a double-cross.', [9,'arch','serif']);
+add('movie', 'Train to Busan', 2016, 118, 7.8, 8.0, ['scary','adrenaline','cry'], ['zombies','survival'], ['horror'], 'ko', 'A zombie outbreak on a high-speed train.', [2,'stripes','marq']);
+add('movie', 'Timecrimes', 2007, 92, 6.9, 0.9, ['mind','dark'], ['time-travel','twist'], [], 'es', 'One man, one afternoon, three of himself.', [3,'sun','marq']);
+add('movie', 'Pan’s Labyrinth', 2006, 118, 7.7, 10.0, ['weird','dark','cry'], [], ['war','sad'], 'es', 'A girl escapes war into a darker fairy tale.', [6,'arch','serif']);
+add('movie', 'Amélie', 2001, 122, 7.9, 11.0, ['cozy','romantic','weird'], [], [], 'fr', 'A shy waitress secretly fixes strangers’ lives.', [0,'dot','serif']);
+add('movie', 'Spirited Away', 2001, 125, 8.5, 16.0, ['weird','cozy'], ['coming-of-age'], ['animation','kids'], 'ja', 'A girl works in a bathhouse for spirits.', [6,'sun','serif']);
+add('movie', 'Another Round', 2020, 117, 7.6, 2.3, ['thoughtful','funny','cry'], ['friendship'], [], 'da', 'Four teachers test a theory about drinking.', [8,'band','grot']);
+// TV (rt = typical episode length)
+add('tv', 'Breaking Bad', 2008, 47, 8.9, 14.0, ['dark','edge'], ['mafia'], [], 'en', 'A chemistry teacher becomes a drug kingpin.', [10,'split','marq']);
+add('tv', 'True Detective', 2014, 58, 8.3, 3.5, ['dark'], ['serial-killer','whodunit'], [], 'en', 'Two detectives, one case, seventeen years.', [7,'arch','serif']);
+add('tv', 'Mindhunter', 2017, 60, 8.3, 3.0, ['dark','thoughtful'], ['serial-killer','true-story'], [], 'en', 'The FBI learns to interview killers.', [4,'frame','grot']);
+add('tv', 'Severance', 2022, 50, 8.4, 2.4, ['mind','weird','dark'], ['conspiracy','dystopia'], [], 'en', 'Your work self never meets your home self.', [12,'band','grot']);
+add('tv', 'Dark', 2017, 55, 8.4, 6.6, ['mind','dark'], ['time-travel','small-town'], [], 'de', 'Missing kids, four families, every 33 years.', [13,'arch','marq']);
+add('tv', 'Black Mirror', 2011, 60, 8.3, 5.0, ['mind','thoughtful','dark'], ['ai','dystopia'], [], 'en', 'Standalone stories about tech going wrong.', [4,'frame','grot']);
+add('tv', 'Fargo', 2014, 53, 8.3, 2.7, ['dark','funny'], ['small-town','mafia'], [], 'en', 'Midwestern nice meets very bad people.', [14,'band','marq']);
+add('tv', 'Ted Lasso', 2020, 30, 8.4, 3.0, ['cozy','funny'], ['sports','friendship'], [], 'en', 'An American coach, an English club, relentless kindness.', [8,'sun','marq']);
+add('tv', 'Schitt’s Creek', 2015, 22, 8.0, 1.6, ['cozy','funny'], ['small-town'], [], 'en', 'A rich family loses everything except one town.', [3,'arch','serif']);
+add('tv', 'Abbott Elementary', 2021, 22, 8.1, 0.5, ['cozy','funny'], [], [], 'en', 'Underfunded teachers, overfunded optimism.', [11,'dot','grot']);
+add('tv', 'The Bear', 2022, 32, 8.0, 1.5, ['edge','cry'], ['friendship'], [], 'en', 'A fine-dining chef takes over the family sandwich shop.', [12,'stripes','marq']);
+add('tv', 'Succession', 2018, 60, 8.3, 2.5, ['thoughtful','funny','dark'], [], [], 'en', 'Four awful siblings circle the family empire.', [4,'band','serif']);
+add('tv', 'Stranger Things', 2016, 51, 8.6, 18.0, ['scary','adrenaline','cozy'], ['small-town','friendship'], ['horror'], 'en', 'A boy vanishes; his friends find a girl with powers.', [13,'frame','marq']);
+add('tv', 'The Haunting of Hill House', 2018, 55, 8.2, 3.0, ['scary','cry'], ['haunted'], ['horror'], 'en', 'Five siblings and the house that won’t let go.', [6,'arch','serif']);
+add('tv', 'Chernobyl', 2019, 65, 8.7, 6.0, ['thoughtful','cry','edge'], ['true-story','disaster'], [], 'en', 'The disaster, and the lies around it.', [10,'band','grot']);
+add('tv', 'The Last of Us', 2023, 55, 8.6, 5.0, ['epic','cry'], ['post-apocalyptic','zombies','survival'], ['horror'], 'en', 'A smuggler escorts a girl across a broken America.', [0,'split','marq']);
+add('tv', 'Fleabag', 2016, 27, 8.2, 1.3, ['funny','cry'], [], [], 'en', 'A woman talks to us while her life comes apart.', [9,'band','grot']);
+add('tv', 'Normal People', 2020, 30, 8.1, 1.0, ['romantic','cry'], ['coming-of-age'], ['romance'], 'en', 'Two teenagers, on and off, for years.', [14,'frame','serif']);
+add('tv', 'Slow Horses', 2022, 45, 8.0, 0.6, ['edge','funny'], ['spy'], [], 'en', 'MI5’s washed-up agents keep solving things.', [7,'stripes','marq']);
+add('tv', 'The Americans', 2013, 50, 7.8, 1.0, ['edge','dark'], ['spy'], [], 'en', 'Soviet spies posing as a suburban family.', [2,'band','marq']);
+add('tv', 'Money Heist', 2017, 50, 8.2, 19.0, ['edge','adrenaline'], ['heist'], [], 'es', 'Eight robbers take the Royal Mint of Spain.', [13,'split','marq']);
+add('tv', 'Mr. Robot', 2015, 49, 8.3, 4.5, ['mind','dark'], ['conspiracy','twist'], [], 'en', 'A hacker is recruited to take down a corporation.', [13,'frame','grot']);
+add('tv', 'Station Eleven', 2021, 55, 7.9, 0.4, ['thoughtful','cry'], ['post-apocalyptic'], [], 'en', 'A travelling theatre troupe, twenty years after.', [15,'arch','serif']);
+add('tv', 'Only Murders in the Building', 2021, 32, 8.4, 1.5, ['cozy','funny'], ['whodunit','friendship'], [], 'en', 'Three neighbours start a true-crime podcast.', [8,'frame','serif']);
+add('tv', 'Andor', 2022, 45, 8.2, 1.3, ['epic','thoughtful','edge'], ['space','conspiracy'], [], 'en', 'A thief becomes a rebel, slowly and for real.', [1,'band','marq']);
+add('tv', 'The Leftovers', 2014, 60, 8.0, 0.9, ['thoughtful','cry','weird'], ['small-town'], ['sad'], 'en', '2% of the world vanished. Everyone else stayed.', [12,'sun','serif']);
+add('tv', 'Twin Peaks', 1990, 47, 8.4, 1.4, ['weird','dark'], ['whodunit','small-town'], [], 'en', 'Who killed Laura Palmer?', [2,'stripes','serif']);
+add('tv', 'What We Do in the Shadows', 2019, 25, 8.4, 1.4, ['funny','weird'], [], [], 'en', 'Vampire flatmates in Staten Island.', [5,'arch','marq']);
+add('tv', 'Band of Brothers', 2001, 60, 8.6, 3.5, ['epic','cry'], ['true-story','friendship'], ['war'], 'en', 'Easy Company, from D-Day to the end.', [10,'stripes','marq']);
+add('tv', 'Squid Game', 2021, 55, 7.8, 15.0, ['edge','dark'], ['survival','dystopia'], ['gore'], 'ko', 'Desperate players, children’s games, deadly stakes.', [9,'sun','grot']);
+T.forEach(t => { if (t.lang !== 'en') t.ex = [...t.ex, 'subs']; });
+const BY = Object.fromEntries(T.map(t => [t.id, t]));
+
+/* ======================= Helpers ======================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const svg = (id, cls = 'i') => `<svg class="${cls}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const fmtRt = (m, type) => type === 'tv' ? `${m}m episodes` : `${Math.floor(m / 60)}h\u00a0${String(m % 60).padStart(2, '0')}m`;
+const fmtV = v => v >= 10 ? `${Math.round(v)}k` : v >= 1 ? `${v.toFixed(1).replace(/\.0$/, '')}k` : `${Math.round(v * 1000)}`;
+const bayes = t => (t.r * t.v + 6.9 * 1.2) / (t.v + 1.2); // rating weighted by vote count
+const isGem = t => t.v < 3.2 && t.r >= 6.5;
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const noun = () => S.type === 'tv' ? 'show' : 'film';
+
+function poster(t, extra = '') {
+  const [pi, motif, voice] = t.look;
+  const p = PAL[pi ?? (t.id % PAL.length)];
+  const m = motif || MOTIFS[t.id % MOTIFS.length];
+  const v = voice || VOICES[t.id % 3];
+  const name = t.t.replace(/^The (?=\w)/, m === 'band' && v === 'marq' ? 'The ' : 'The ');
+  const len = t.t.length;
+  const base = v === 'marq' ? 21 : v === 'serif' ? 17 : 16;
+  const word = Math.max(...t.t.split(' ').map(w => w.length));
+  const per = v === 'marq' ? 128 : v === 'serif' ? 118 : 112; // cqw budget for the longest word
+  const fs = Math.max(8, Math.min(base, base * 11 / Math.max(8, len) + (len < 8 ? 3 : 0), per / word));
+  const top = (m === 'band' || m === 'split') ? '' : (m === 'sun' || m === 'arch') ? '' : '';
+  const badge = t.lang !== 'en' ? `<span class="lang-badge">${t.lang.toUpperCase()}</span>` : '';
+  return `<div class="poster m-${m} v-${v} ${extra}" style="--p1:${p[0]};--p2:${p[1]};--pi:${p[2]};--fs:${fs.toFixed(1)}cqw" aria-hidden="true">${badge}<span class="pn">${t.type === 'tv' ? 'A series' : 'A film'}</span><span class="pt">${esc(name)}</span><span class="py">${t.y}</span></div>`;
+}
+
+/* ======================= State ======================= */
+const DEFAULT = { type: 'movie', langs: ['en'], step: 0, mood: null, themes: [], mode: 'all', ex: [], len: 'any', good: false, sort: 'best', like: null, hidden: [] };
+let S = JSON.parse(JSON.stringify(DEFAULT));
+let saved = null;
+try { saved = JSON.parse(localStorage.getItem('notflix-tonight') || 'null'); } catch (e) {}
+if (!saved) saved = { ...DEFAULT, mood: 'dark', themes: ['heist'], step: 3 }; // demo: a returning visitor
+let showResume = !!(saved && saved.mood);
+let moreThemes = false, themeQuery = '';
+
+function persist() {
+  try { localStorage.setItem('notflix-tonight', JSON.stringify(S)); } catch (e) {}
+  const q = new URLSearchParams();
+  if (S.type !== 'movie') q.set('type', S.type);
+  if (S.mood) q.set('mood', S.mood);
+  if (S.themes.length) q.set('about', S.themes.join(','));
+  if (S.ex.length) q.set('not', S.ex.join(','));
+  if (S.len !== 'any') q.set('length', S.len);
+  if (S.langs.join() !== 'en') q.set('lang', S.langs.join(','));
+  if (S.step === 3) q.set('view', 'picks');
+  history.replaceState(null, '', (q.toString() ? '?' + q : location.pathname) );
+}
+
+/* ======================= Matching + ranking ======================= */
+function passBase(t, s, skip = {}) {
+  if (t.type !== s.type) return false;
+  if (!s.langs.includes(t.lang)) return false;
+  if (s.hidden.includes(t.id)) return false;
+  if (!skip.ex && s.ex.some(e => t.ex.includes(e))) return false;
+  if (!skip.len && s.len !== 'any') {
+    if (s.type === 'movie') {
+      if (s.len === 'quick' && t.rt > 95) return false;
+      if (s.len === 'std' && t.rt > 130) return false;
+      if (s.len === 'long' && t.rt <= 130) return false;
+    } else {
+      if (s.len === 'quick' && t.rt >= 40) return false;
+      if (s.len === 'long' && t.rt < 40) return false;
+    }
+  }
+  if (!skip.good && s.good && t.r < 7.5) return false;
+  return true;
+}
+function matches(t, s, skip = {}) {
+  if (!passBase(t, s, skip)) return false;
+  if (!skip.mood && s.mood && !t.vibes.includes(s.mood)) return false;
+  const th = s.themes.filter(x => !(skip.themes || []).includes(x));
+  if (th.length) {
+    if (s.mode === 'all' && !th.every(x => t.themes.includes(x))) return false;
+    if (s.mode === 'any' && !th.some(x => t.themes.includes(x))) return false;
+  }
+  return true;
+}
+function results(s = S) {
+  let list = T.filter(t => matches(t, s));
+  const like = s.like ? BY[s.like] : null;
+  const fit = t => {
+    let f = 0;
+    if (s.mood && t.vibes[0] === s.mood) f += .6; // the mood is this title's main register
+    f += s.themes.filter(x => t.themes.includes(x)).length * .5;
+    if (like && t.id !== like.id) f += t.themes.filter(x => like.themes.includes(x)).length * .7 + t.vibes.filter(x => like.vibes.includes(x)).length * .35;
+    return f + bayes(t);
+  };
+  const by = {
+    best: (a, b) => fit(b) - fit(a),
+    gems: (a, b) => (isGem(b) - isGem(a)) || (a.v - b.v) * (isGem(a) ? 1 : 0) || bayes(b) - bayes(a),
+    rated: (a, b) => bayes(b) - bayes(a),
+    newest: (a, b) => b.y - a.y,
+    short: (a, b) => a.rt - b.rt,
+  }[s.sort];
+  list.sort(by);
+  if (s.sort === 'best' && list.length > 6) { // gentle variety: don't let one theme hog the top row
+    const out = [], seen = {};
+    const rest = [...list];
+    while (rest.length) {
+      let i = rest.findIndex(t => (seen[t.themes[0] || t.vibes[0]] || 0) < 2);
+      if (i < 0 || out.length >= 6) i = 0;
+      const [t] = rest.splice(i, 1);
+      seen[t.themes[0] || t.vibes[0]] = (seen[t.themes[0] || t.vibes[0]] || 0) + 1;
+      out.push(t);
+    }
+    list = out;
+  }
+  if (like) { const i = list.findIndex(t => t.id === like.id); if (i > 0) list.unshift(...list.splice(i, 1)); }
+  return list;
+}
+function reason(t) {
+  const bits = [];
+  if (S.like && BY[S.like] && t.id !== S.like) {
+    const shared = t.themes.filter(x => BY[S.like].themes.includes(x));
+    bits.push(`<span class="hit">Like ${esc(BY[S.like].t)}</span>`);
+    if (shared[0]) bits.push(`<span class="hit">${THEMES[shared[0]].toLowerCase()}</span>`);
+  }
+  if (S.mood && t.vibes.includes(S.mood)) bits.push(`<span class="hit">${MOOD[S.mood].label}</span>`);
+  S.themes.filter(x => t.themes.includes(x)).forEach(x => bits.push(`<span class="hit">${THEMES[x].toLowerCase()}</span>`));
+  if (!S.mood && !S.themes.length && !S.like) { bits.push(MOOD[t.vibes[0]].label); if (t.themes[0]) bits.push(THEMES[t.themes[0]].toLowerCase()); }
+  else if (bits.length < 3 && t.themes[0] && !S.themes.includes(t.themes[0])) bits.push(THEMES[t.themes[0]].toLowerCase());
+  bits.push(t.type === 'tv' ? `${t.rt}m eps` : fmtRt(t.rt, 'movie'));
+  bits.push(`${t.r.toFixed(1)}`);
+  if (isGem(t)) bits.push('<span class="gem">few have seen it</span>');
+  return bits.join(' · ');
+}
+
+/* ======================= Render: top controls ======================= */
+const STEPS = ['Mood', 'About', 'Not tonight', 'Picks'];
+function renderTrail() {
+  const vals = [
+    S.mood ? MOOD[S.mood].label : '',
+    S.themes.length ? S.themes.map(x => THEMES[x]).join(S.mode === 'all' ? ' + ' : ' or ') : (S.step > 1 ? 'Anything' : ''),
+    (() => { const b = S.ex.map(e => 'No ' + EXCL.find(x => x[0] === e)[1].toLowerCase()); if (S.len !== 'any') b.unshift(LENGTHS[S.type].find(l => l[0] === S.len)[1]); if (S.good) b.unshift('7.5+'); return b.join(', ') || (S.step > 2 ? 'Nothing ruled out' : ''); })(),
+    S.step === 3 ? plural(results().length, noun()) : '',
+  ];
+  $('#trail').innerHTML = STEPS.map((k, i) => `<button ${S.step === i ? 'aria-current="step"' : ''} class="${vals[i] && S.step !== i ? 'done' : ''}" data-go="${i}"><span class="k"><b>${vals[i] && S.step !== i && i < 3 ? svg('check').replace('class="i"', 'class="i" style="width:11px;height:11px;stroke-width:2.6"') : i + 1}</b>${k}</span><span class="v ${vals[i] ? '' : 'blank'}">${esc(vals[i] || (i === 3 ? 'See them any time' : 'Not set'))}</span></button>`).join('');
+  $('#trail').querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(+b.dataset.go));
+  $('#t-movie').setAttribute('aria-pressed', S.type === 'movie');
+  $('#t-tv').setAttribute('aria-pressed', S.type === 'tv');
+  $('#langLbl').textContent = S.langs.length === 1 ? LANGNAME[S.langs[0]] : `English + ${S.langs.length - 1}`;
+  $('#langList').innerHTML = LANGS.map(([c, n]) => {
+    const count = T.filter(t => t.lang === c && t.type === S.type).length;
+    return `<label><input type="checkbox" value="${c}" ${S.langs.includes(c) ? 'checked' : ''} ${c === 'en' && S.langs.length === 1 ? 'disabled' : ''}><span>${n}</span><span>${count}</span></label>`;
+  }).join('');
+  $('#langList').querySelectorAll('input').forEach(i => i.onchange = () => {
+    S.langs = i.checked ? [...S.langs, i.value] : S.langs.filter(x => x !== i.value);
+    if (!S.langs.length) S.langs = ['en'];
+    if (!S.langs.every(l => l === 'en')) S.ex = S.ex.filter(e => e !== 'subs');
+    update(); renderTrail();
+  });
+}
+
+function setGrade(id) {
+  const st = $('#tonight');
+  const m = id ? MOOD[id] : null;
+  st.style.setProperty('--g1', m ? m.g1 : '#2a2420');
+  st.style.setProperty('--g2', m ? m.g2 : '#120f0e');
+}
+
+/* ======================= Render: steps ======================= */
+function renderStep(animate = true) {
+  const area = $('#stepArea');
+  const st = $('#tonight');
+  st.dataset.step = S.step;
+  let h = '';
+  const back = S.step > 0 ? `<button class="back" id="backBtn" aria-label="Back to ${STEPS[S.step - 1].toLowerCase()}">${svg('back')}</button>` : '';
+  if (S.step === 0) {
+    h = `<div class="q noback"><h1>What are we in the mood for?</h1>
+      <div class="qsub"><p>Pick one. The shortlist below re-sorts as you answer.<span class="kbd-hint"> Keys <kbd>1</kbd>–<kbd>8</kbd> work too.</span></p>${resumeHTML()}</div></div>
+      <div class="body"><div class="moods ${S.mood ? 'has-pick' : ''}" role="group" aria-label="Moods">${MOODS.slice(0, 8).map((m, i) => moodCard(m, i)).join('')}</div>
+      <div class="more-moods"><span>Or:</span>${MOODS.slice(8).map(m => `<button class="chip" data-mood="${m.id}" aria-pressed="${S.mood === m.id}" style="--c:${m.c}"><span class="dot"></span>${m.label}<span class="n">${count({ mood: m.id })}</span></button>`).join('')}
+      <button class="chip" id="surprise">${svg('shuffle')}Surprise me</button></div></div>`;
+  } else if (S.step === 1) {
+    const ranked = themeRank();
+    const top = ranked.filter(x => x.n > 0).slice(0, 6);
+    const ex = (id) => T.filter(t => matches(t, { ...S, themes: [id], mode: 'all' })).sort((a, b) => bayes(b) - bayes(a)).slice(0, 2).map(t => t.t).join(', ');
+    h = `<div class="q">${back}<h1><em>${MOOD[S.mood].label}.</em>Anything in particular?</h1>
+      <p>These come up most in ${MOOD[S.mood].label.toLowerCase()} ${noun()}s. Pick one or two, or skip.</p></div>
+      <div class="body"><div class="themes" role="group" aria-label="Subjects">${top.map(x => `<button class="theme" data-theme="${x.id}" aria-pressed="${S.themes.includes(x.id)}"><span class="tl">${THEMES[x.id]}</span><span class="eg">${esc(ex(x.id))}</span><span class="tc">${x.live || S.themes.includes(x.id) ? `${x.live} ${x.live === 1 ? 'match' : 'matches'}` : (S.themes.length && S.mode === 'all' ? 'none with both' : 'none')}<span class="box">${svg('check')}</span></span></button>`).join('')}</div>
+      ${moreThemes ? `<div class="morebox"><label class="search">${svg('search')}<span class="sr">Find a subject</span><input id="tq" placeholder="Find a subject: spies, zombies, courtroom…" value="${esc(themeQuery)}"></label><div class="chips" id="allThemes"></div></div>` : ''}
+      <div class="step-actions">
+        <button class="btn light" id="next1">${S.themes.length ? 'Next: deal-breakers' : 'Skip, anything goes'} ${svg('right')}</button>
+        <button class="btn ghost" id="moreT">${moreThemes ? 'Fewer subjects' : `All ${Object.keys(THEMES).length} subjects`}</button>
+        ${S.themes.length > 1 ? `<span class="allany">Titles must have <span class="seg" role="group" aria-label="Match rule"><button data-mode="all" aria-pressed="${S.mode === 'all'}">all of them</button><button data-mode="any" aria-pressed="${S.mode === 'any'}">any of them</button></span></span>` : '<span class="note">Picking two narrows to titles that have both.</span>'}
+      </div></div>`;
+  } else if (S.step === 2) {
+    const L = LENGTHS[S.type];
+    h = `<div class="q">${back}<h1><em>Last one.</em>Anything you’re not up for?</h1>
+      <p>Deal-breakers are removed entirely. Skip this if nothing bothers you.</p></div>
+      <div class="body"><div class="nt">
+        <div class="grp"><h3>Not tonight</h3><div class="chips">${EXCL.filter(([id]) => id !== 'subs' || S.langs.some(l => l !== 'en')).map(([id, lb]) => {
+          const c = CONFLICT[id] && S.mood === CONFLICT[id];
+          const n = T.filter(t => matches(t, S) && t.ex.includes(id)).length;
+          return `<button class="no" data-ex="${id}" aria-pressed="${S.ex.includes(id)}" ${c ? 'disabled' : ''}>${svg('minus')}${lb}${c ? `<span class="why">you picked ${MOOD[S.mood].label}</span>` : n ? `<span class="why">−${n}</span>` : ''}</button>`;
+        }).join('')}</div></div>
+        <div class="grp"><h3>How long have you got?</h3><div class="chips">${L.map(([id, lb, hint]) => `<button class="opt" data-len="${id}" aria-pressed="${S.len === id}">${lb}${hint ? `<small>${hint}</small>` : ''}</button>`).join('')}</div>
+          <h3 style="margin-top:20px">Quality bar <small>rating weighted by how many voted</small></h3><div class="chips"><button class="opt" id="good" aria-pressed="${S.good}">Only highly rated<small>7.5+</small></button></div></div>
+        <div class="nt-go"><button class="btn red" id="showPicks">Show my ${plural(results().length, noun())} ${svg('right')}</button><span class="note">You can change any answer from the results.</span></div>
+      </div></div>`;
+  } else {
+    h = resultsView();
+  }
+  area.innerHTML = h;
+  if (animate) { area.classList.remove('anim-in'); void area.offsetWidth; area.classList.add('anim-in'); }
+  bindStep();
+  $('#strip').style.display = S.step === 3 ? 'none' : '';
+}
+function moodCard(m, i) {
+  const pool = T.filter(t => t.vibes[0] === m.id && t.type === S.type).concat(T.filter(t => t.vibes.includes(m.id) && t.type === S.type && t.vibes[0] !== m.id)).slice(0, 3);
+  return `<button class="mood" data-mood="${m.id}" aria-pressed="${S.mood === m.id}" style="--m1:${m.m1};--m2:${m.m2};--mi:${m.mi};${m.mi2 ? `--mi2:${m.mi2}` : ''}">
+    <span class="ct">${plural(count({ mood: m.id }), noun())}</span><span class="key" aria-hidden="true">${i + 1}</span>
+    <span class="fan">${pool.map(t => poster(t)).join('')}</span>
+    <span class="nm">${m.label}</span><span class="ds">${m.ds}</span></button>`;
+}
+function count(over) { return T.filter(t => matches(t, { ...S, themes: [], ...over })).length; }
+function themeRank() {
+  return Object.keys(THEMES).map(id => {
+    const n = T.filter(t => passBase(t, S, { ex: true, len: true, good: true }) && t.vibes.includes(S.mood) && t.themes.includes(id)).length;
+    const live = T.filter(t => matches(t, { ...S, themes: S.mode === 'all' ? [...new Set([...S.themes, id])] : [id] })).length;
+    return { id, n, live };
+  }).sort((a, b) => b.n - a.n || a.id.localeCompare(b.id));
+}
+function renderAllThemes() {
+  const box = $('#allThemes'); if (!box) return;
+  const q = themeQuery.trim().toLowerCase();
+  const list = themeRank().filter(x => !q || THEMES[x.id].toLowerCase().includes(q)).sort((a, b) => THEMES[a.id].localeCompare(THEMES[b.id]));
+  box.innerHTML = list.map(x => `<button class="chip" data-theme="${x.id}" aria-pressed="${S.themes.includes(x.id)}" ${x.live === 0 && !S.themes.includes(x.id) ? 'disabled style="opacity:.4"' : ''}>${THEMES[x.id]}<span class="n">${x.live || 'none'}</span></button>`).join('') || `<span style="color:var(--ink-3)">No subject called “${esc(themeQuery)}”.</span>`;
+  box.querySelectorAll('[data-theme]').forEach(b => b.onclick = () => toggleTheme(b.dataset.theme));
+}
+
+/* ======================= Results view ======================= */
+function resultsView() {
+  const list = results();
+  const tags = [];
+  if (S.like) tags.push(['like', `Like ${BY[S.like].t}`]);
+  if (S.mood) tags.push(['mood', MOOD[S.mood].label]);
+  S.themes.forEach(x => tags.push(['theme:' + x, THEMES[x]]));
+  if (S.len !== 'any') tags.push(['len', LENGTHS[S.type].find(l => l[0] === S.len)[1]]);
+  if (S.good) tags.push(['good', 'Rated 7.5+']);
+  S.ex.forEach(e => tags.push(['ex:' + e, 'No ' + EXCL.find(x => x[0] === e)[1].toLowerCase(), 'neg']));
+  S.langs.forEach(l => tags.push(['lang:' + l, LANGNAME[l]]));
+  const head = (() => {
+    const n = list.length;
+    let w = `${n} ${S.mood ? MOOD[S.mood].label.toLowerCase() + ' ' : ''}${noun()}${n === 1 ? '' : 's'}`;
+    if (S.themes.length) w += ` <span>about ${S.themes.map(x => THEMES[x].toLowerCase()).join(S.mode === 'all' ? ' + ' : ' or ')}</span>`;
+    else if (!S.mood) w = `${n} good ${noun()}s <span>for tonight</span>`;
+    if (!n) w = `No exact match <span>yet</span>`;
+    return w;
+  })();
+  const SORTS = [['best', 'Best fit', 'Closest to your answers first, then rating weighted by how many people voted.'], ['gems', 'Hidden gems', 'Well rated but few votes: the ones your friends haven’t mentioned.'], ['rated', 'Highest rated', 'Rating weighted by vote count, so a 9.8 from 12 votes doesn’t win.'], ['newest', 'Newest', 'Most recent release first.'], ['short', 'Shortest', S.type === 'tv' ? 'Shortest episodes first.' : 'Shortest runtime first.']];
+  let body;
+  if (!list.length) {
+    const relax = [];
+    S.themes.forEach(x => relax.push([`theme:${x}`, `Drop “${THEMES[x]}”`, T.filter(t => matches(t, S, { themes: [x] })).length]));
+    if (S.len !== 'any') relax.push(['len', 'Any length', T.filter(t => matches(t, S, { len: true })).length]);
+    if (S.ex.length) relax.push(['exall', 'Allow deal-breakers', T.filter(t => matches(t, S, { ex: true })).length]);
+    if (S.good) relax.push(['good', 'Lower the quality bar', T.filter(t => matches(t, S, { good: true })).length]);
+    if (S.mood) relax.push(['mood', `Drop “${MOOD[S.mood].label}”`, T.filter(t => matches(t, S, { mood: true })).length]);
+    body = `<div class="empty"><h3>Nothing fits all of that</h3><p>The tightest answer is the one with the fewest matches. One tap loosens it:</p><div class="chips">${relax.filter(r => r[2] > 0).sort((a, b) => b[2] - a[2]).map(r => `<button class="chip" data-relax="${r[0]}">${r[1]}<span class="n">${r[2]}</span></button>`).join('')}</div></div>`;
+  } else {
+    body = `<div class="grid" id="grid">${list.map((t, i) => resultCard(t, i)).join('')}</div>`;
+  }
+  return `<div class="q">${`<button class="back" id="backBtn" aria-label="Back to questions">${svg('back')}</button>`}
+    <div class="res-head" style="grid-column:2"><h1>${head}</h1>
+    <div class="right"><button class="btn line" id="editAns">Edit answers</button><button class="btn line" id="shuffleBtn">${svg('shuffle')}Deal again</button></div></div></div>
+    <div class="summary" aria-label="Active filters">${tags.map(([k, l, c]) => `<span class="tag ${c || ''}">${esc(l)}<button data-untag="${k}" aria-label="Remove ${esc(l)}">${svg('x')}</button></span>`).join('')}</div>
+    <div class="sortbar"><span class="label">Order</span><div class="seg" role="group" aria-label="Order results">${SORTS.map(([id, l]) => `<button data-sort="${id}" aria-pressed="${S.sort === id}">${l}</button>`).join('')}</div><span class="expl">${SORTS.find(s => s[0] === S.sort)[2]}</span></div>
+    ${body}`;
+}
+function resultCard(t, i) {
+  return `<article class="card deal" style="animation-delay:${Math.min(i, 12) * 35}ms">
+    <a href="#" aria-label="${esc(t.t)}, ${t.y}">${poster(t)}</a>
+    <div class="tt">${esc(t.t)}</div>
+    <div class="mt"><span>${t.y}</span><span>· ${fmtV(t.v)} votes</span></div>
+    <div class="reason">${reason(t)}</div>
+    <div class="log">${esc(t.log)}</div>
+    <div class="acts"><button class="mini" data-like="${t.id}" aria-label="More like ${esc(t.t)}">${svg('like')}<span>Similar</span></button><button class="mini" data-hide="${t.id}" aria-label="Not for me: ${esc(t.t)}">${svg('nope')}<span>Hide</span></button></div>
+  </article>`;
+}
+
+/* ======================= Live strip + mobile peek ======================= */
+let lastStripKey = '';
+function renderStrip() {
+  const list = results();
+  const n = list.length;
+  const key = list.slice(0, 5).map(t => t.id).join(',') + S.type;
+  const title = S.mood || S.themes.length ? 'Your shortlist' : 'Tonight’s top picks';
+  const why = S.mood || S.themes.length ? 'Ranked by fit, then rating weighted by votes' : 'Well-loved and widely rated · answer above to narrow';
+  const strip = $('#strip');
+  if (!n) {
+    strip.innerHTML = `<div class="strip-head"><h2>${title}</h2><span class="count"><b>0</b> ${noun()}s</span></div><div class="strip-empty">Nothing fits all of that yet. <button class="btn line" id="stripEmpty">See what to loosen</button></div>`;
+  } else {
+    strip.innerHTML = `<div class="strip-head"><h2>${title}</h2><span class="count"><b>${n}</b> ${noun()}${n === 1 ? '' : 's'}</span><span class="why">${why}</span><button class="btn light" id="seeAll">See all ${n} ${svg('right')}</button></div>
+    <div class="tickets">${list.slice(0, 5).map((t, i) => `<a href="#" class="ticket ${key !== lastStripKey ? 'deal' : ''}" style="animation-delay:${i * 55}ms" aria-label="${esc(t.t)}">${poster(t)}<div style="min-width:0"><div class="tt">${esc(t.t)}</div><div class="mt">${t.y} · ${fmtV(t.v)} votes</div><div class="reason">${reason(t)}</div></div></a>`).join('')}</div>`;
+  }
+  lastStripKey = key;
+  const se = $('#seeAll'); if (se) se.onclick = () => go(3);
+  const ee = $('#stripEmpty'); if (ee) ee.onclick = () => go(3);
+  // mobile peek
+  const pk = $('#peek');
+  pk.innerHTML = n ? `<span class="stack">${list.slice(0, 3).map(t => poster(t, 'deal')).join('')}</span><span class="txt"><span class="t1" style="display:block">${n} ${noun()}${n === 1 ? '' : 's'} fit so far</span><span class="t2" style="display:block">${esc(list[0].t)}, ${esc(list[1] ? list[1].t : '')}${list[2] ? ', ' + esc(list[2].t) : ''}</span></span><span class="go">See ${svg('right')}</span>`
+    : `<span class="txt"><span class="t1" style="display:block">Nothing fits yet</span><span class="t2" style="display:block">Tap to see what to loosen</span></span><span class="go">Fix ${svg('right')}</span>`;
+}
+
+/* ======================= Actions ======================= */
+function go(step) {
+  if (step === 1 && !S.mood) step = 0;
+  S.step = step; persist(); renderTrail(); renderStep(); renderStrip(); peekVis();
+  if (step === 3 || window.scrollY > 120) $('#tonight').scrollIntoView({ behavior: 'smooth' });
+}
+function update() { persist(); renderTrail(); renderStrip(); if (S.step === 3) renderStep(false); peekVis(); }
+function pickMood(id) {
+  S.mood = S.mood === id && S.step === 0 ? id : id;
+  S.themes = S.themes.filter(x => T.some(t => t.vibes.includes(id) && t.themes.includes(x)));
+  S.ex = S.ex.filter(e => CONFLICT[e] !== id);
+  setGrade(id); persist(); renderTrail(); renderStrip();
+  document.querySelectorAll('.mood, .more-moods .chip[data-mood]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mood === id));
+  $('.moods') && $('.moods').classList.add('has-pick');
+  clearTimeout(pickMood.t); pickMood.t = setTimeout(() => go(1), 520);
+}
+function toggleTheme(id) {
+  S.themes = S.themes.includes(id) ? S.themes.filter(x => x !== id) : [...S.themes, id];
+  update(); renderStep(false); renderAllThemes();
+  const q = $('#tq'); if (q && document.activeElement !== q) {}
+}
+function bindStep() {
+  renderResume();
+  const b = $('#backBtn'); if (b) b.onclick = () => go(S.step === 3 ? 2 : S.step - 1);
+  document.querySelectorAll('#stepArea [data-mood]').forEach(el => {
+    el.onclick = () => pickMood(el.dataset.mood);
+    el.onpointerenter = () => setGrade(el.dataset.mood);
+    el.onpointerleave = () => setGrade(S.mood);
+    el.onfocus = () => setGrade(el.dataset.mood);
+    el.onblur = () => setGrade(S.mood);
+  });
+  const sp = $('#surprise'); if (sp) sp.onclick = () => { const pool = MOODS.filter(m => count({ mood: m.id }) > 2 && m.id !== S.mood); pickMood(pool[Math.floor(Math.random() * pool.length)].id); };
+  document.querySelectorAll('#stepArea .themes [data-theme]').forEach(el => el.onclick = () => toggleTheme(el.dataset.theme));
+  const n1 = $('#next1'); if (n1) n1.onclick = () => go(2);
+  const mt = $('#moreT'); if (mt) mt.onclick = () => { moreThemes = !moreThemes; renderStep(false); renderAllThemes(); const q = $('#tq'); q && q.focus(); };
+  const tq = $('#tq'); if (tq) { renderAllThemes(); tq.oninput = () => { themeQuery = tq.value; renderAllThemes(); }; }
+  document.querySelectorAll('[data-mode]').forEach(el => el.onclick = () => { S.mode = el.dataset.mode; update(); renderStep(false); renderAllThemes(); });
+  document.querySelectorAll('[data-ex]').forEach(el => el.onclick = () => { const id = el.dataset.ex; S.ex = S.ex.includes(id) ? S.ex.filter(x => x !== id) : [...S.ex, id]; update(); renderStep(false); });
+  document.querySelectorAll('[data-len]').forEach(el => el.onclick = () => { S.len = el.dataset.len; update(); renderStep(false); });
+  const gd = $('#good'); if (gd) gd.onclick = () => { S.good = !S.good; update(); renderStep(false); };
+  const sh = $('#showPicks'); if (sh) sh.onclick = () => go(3);
+  const ea = $('#editAns'); if (ea) ea.onclick = () => go(S.mood ? 1 : 0);
+  const sf = $('#shuffleBtn'); if (sf) sf.onclick = () => { const g = $('#grid'); if (!g) return; const cards = [...g.children]; const top = cards.slice(0, 12).sort(() => Math.random() - .5); top.forEach((c, i) => { c.classList.remove('deal'); void c.offsetWidth; c.style.animationDelay = i * 35 + 'ms'; c.classList.add('deal'); }); g.prepend(...top); };
+  document.querySelectorAll('[data-sort]').forEach(el => el.onclick = () => { S.sort = el.dataset.sort; persist(); renderStep(false); });
+  document.querySelectorAll('[data-untag]').forEach(el => el.onclick = () => {
+    const before = JSON.stringify(S); const k = el.dataset.untag;
+    if (k === 'mood') { S.mood = null; setGrade(null); }
+    else if (k === 'like') S.like = null;
+    else if (k === 'len') S.len = 'any';
+    else if (k === 'good') S.good = false;
+    else if (k.startsWith('theme:')) S.themes = S.themes.filter(x => x !== k.slice(6));
+    else if (k.startsWith('ex:')) S.ex = S.ex.filter(x => x !== k.slice(3));
+    else if (k.startsWith('lang:')) { S.langs = S.langs.filter(x => x !== k.slice(5)); if (!S.langs.length) S.langs = ['en']; }
+    update(); renderStep(false); toast(`Removed ${el.getAttribute('aria-label').replace('Remove ', '')}`, before);
+  });
+  document.querySelectorAll('[data-relax]').forEach(el => el.onclick = () => {
+    const k = el.dataset.relax;
+    if (k.startsWith('theme:')) S.themes = S.themes.filter(x => x !== k.slice(6));
+    if (k === 'len') S.len = 'any'; if (k === 'exall') S.ex = []; if (k === 'good') S.good = false; if (k === 'mood') { S.mood = null; setGrade(null); }
+    update(); renderStep();
+  });
+  document.querySelectorAll('[data-like]').forEach(el => el.onclick = () => { const before = JSON.stringify(S); S.like = +el.dataset.like; S.sort = 'best'; update(); renderStep(); toast(`Showing more like ${BY[S.like].t} first`, before); });
+  document.querySelectorAll('[data-hide]').forEach(el => el.onclick = () => { const before = JSON.stringify(S); const id = +el.dataset.hide; S.hidden = [...S.hidden, id]; update(); renderStep(false); toast(`Hid ${BY[id].t}. We’ll keep it out of your picks.`, before); });
+}
+
+let undoState = null, toastT;
+function toast(msg, before) {
+  undoState = before; $('#toastMsg').textContent = msg; $('#toast').classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => $('#toast').classList.remove('show'), 6000);
+}
+$('#toastUndo').onclick = () => { if (undoState) { S = JSON.parse(undoState); setGrade(S.mood); persist(); renderTrail(); renderStep(false); renderStrip(); } $('#toast').classList.remove('show'); };
+
+/* top controls */
+$('#t-movie').onclick = () => { if (S.type === 'movie') return; S.type = 'movie'; S.len = 'any'; S.themes = []; update(); renderStep(false); };
+$('#t-tv').onclick = () => { if (S.type === 'tv') return; S.type = 'tv'; S.len = 'any'; S.themes = []; update(); renderStep(false); };
+$('#langBtn').onclick = e => { const p = $('#langPop'); const o = !p.classList.contains('open'); p.classList.toggle('open', o); $('#langBtn').setAttribute('aria-expanded', o); e.stopPropagation(); };
+document.addEventListener('click', e => { if (!e.target.closest('.lang-wrap')) { $('#langPop').classList.remove('open'); $('#langBtn').setAttribute('aria-expanded', 'false'); } });
+$('#startOver').onclick = () => { const before = JSON.stringify(S); S = { ...JSON.parse(JSON.stringify(DEFAULT)), type: S.type, langs: S.langs }; moreThemes = false; setGrade(null); go(0); toast('Started over', before); };
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input, textarea')) return;
+  if (S.step === 0 && /^[1-8]$/.test(e.key)) pickMood(MOODS[+e.key - 1].id);
+  if (e.key === 'Escape') $('#langPop').classList.remove('open');
+});
+
+function resumeHTML() {
+  if (!showResume || S.step !== 0) return '';
+  const bits = [MOOD[saved.mood].label, ...(saved.themes || []).map(x => THEMES[x])].join(' + ');
+  return `<div class="resume"><span>Last time: <b>${esc(bits)}</b></span><span class="act"><button class="btn light" id="resumeGo">Pick up there</button><button class="btn ghost x" id="resumeX" aria-label="Dismiss">${svg('x')}</button></span></div>`;
+}
+function renderResume() {
+  const r = document.querySelector('.resume'); if (!r) return;
+  if (!showResume) { r.remove(); return; }
+  $('#resumeGo').onclick = () => { S = { ...JSON.parse(JSON.stringify(DEFAULT)), ...saved, step: 3 }; showResume = false; setGrade(S.mood); renderResume(); go(3); };
+  $('#resumeX').onclick = () => { showResume = false; renderResume(); };
+}
+
+/* mobile peek visibility: only while the stage is on screen and the visitor is answering */
+let stageVisible = true;
+new IntersectionObserver(([en]) => { stageVisible = en.isIntersecting; peekVis(); }, { threshold: 0.15 }).observe($('#tonight'));
+function peekVis() { $('#peek').classList.toggle('hide', !(stageVisible && S.step < 3)); }
+$('#peek').onclick = () => go(3);
+
+/* ======================= Homepage rows (no answers needed) ======================= */
+function renderHome() {
+  const pick = T.find(t => t.t === 'Prisoners');
+  const gems = T.filter(t => t.type === 'movie' && isGem(t)).sort((a, b) => b.r - a.r);
+  const gemsPlus = [...gems, ...T.filter(t => t.type === 'movie' && t.v < 6 && !isGem(t) && t.r >= 7)].slice(0, 8);
+  const cozyShort = T.filter(t => t.type === 'movie' && t.vibes.includes('cozy') && t.rt <= 115 && t.lang === 'en').sort((a, b) => bayes(b) - bayes(a)).slice(0, 8);
+  const tv = T.filter(t => t.type === 'tv' && t.lang === 'en').sort((a, b) => bayes(b) - bayes(a)).slice(0, 10);
+  const strip = (list, why) => `<div class="scroller">${list.map(t => `<article class="card"><a href="#" aria-label="${esc(t.t)}">${poster(t)}</a><div class="tt">${esc(t.t)}</div><div class="mt"><span class="r">${t.r.toFixed(1)}</span><span>${fmtV(t.v)} votes</span><span>· ${t.y}</span></div><div class="reason">${why(t)}</div></article>`).join('')}</div>`;
+  $('#home').innerHTML = `
+  <section class="row"><div class="row-head"><h2>Tonight’s pick</h2><p>One title, chosen for a dark-evening mood.</p></div>
+    <div class="feature"><div class="art">${poster(pick, 'a')}${poster(T.find(t => t.t === 'Zodiac'), 'b')}${poster(T.find(t => t.t === 'Se7en'), 'c')}</div>
+    <div class="txt"><span class="lbl">Dark & twisty · whodunit · 2h 33m</span><h3>Prisoners</h3><div class="meta">2013 · 8.1 from 11k votes · Thriller, Crime</div>
+    <p class="blurb">Two girls go missing on Thanksgiving. One father stops waiting for the police. Slow, cold, and impossible to look away from.</p>
+    <div class="acts"><a href="#" class="btn red">${svg('play')}Watch now</a><a href="#" class="btn line">Details</a><button class="btn ghost" data-open="dark">More like this mood ${svg('right')}</button></div></div></div></section>
+  <section class="row"><div class="row-head"><h2>Hidden gems</h2><p>Rated well, seen by few. Under 3,200 votes on TMDB.</p><button class="open" data-open="gems">Open as a search ${svg('right')}</button></div>
+    ${strip(gemsPlus, t => `${MOOD[t.vibes[0]].label} · ${fmtRt(t.rt, 'movie')} · <span class="gem">${fmtV(t.v)} votes</span>`)}</section>
+  <section class="row"><div class="row-head"><h2>Cozy, and done by 11</h2><p>Feel-good films under two hours.</p><button class="open" data-open="cozy">Open as a search ${svg('right')}</button></div>
+    ${strip(cozyShort, t => `Cozy · ${t.themes[0] ? THEMES[t.themes[0]].toLowerCase() + ' · ' : ''}${fmtRt(t.rt, 'movie')}`)}</section>
+  <section class="row"><div class="row-head"><h2>Ten series worth starting</h2><p>Highest rated once vote counts are accounted for.</p><button class="open" data-open="tv">Open as a search ${svg('right')}</button></div>
+    <div class="top10 cols2">${tv.map((t, i) => `<a href="#"><span class="num">${i + 1}</span>${poster(t)}<span><span class="tt" style="display:block">${esc(t.t)}</span><span class="mt" style="display:block">${t.r.toFixed(1)} · ${fmtV(t.v)} votes · ${MOOD[t.vibes[0]].label}</span></span></a>`).join('')}</div></section>`;
+  document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => {
+    const k = b.dataset.open; showResume = false; renderResume();
+    S = { ...JSON.parse(JSON.stringify(DEFAULT)) };
+    if (k === 'dark') { S.mood = 'dark'; }
+    if (k === 'gems') { S.sort = 'gems'; }
+    if (k === 'cozy') { S.mood = 'cozy'; S.len = 'std'; }
+    if (k === 'tv') { S.type = 'tv'; S.sort = 'rated'; }
+    setGrade(S.mood); go(3);
+  });
+}
+
+/* ======================= Boot ======================= */
+(function boot() {
+  const q = new URLSearchParams(location.search);
+  if (q.get('mood') || q.get('view')) {
+    S.type = q.get('type') || 'movie'; S.mood = q.get('mood'); S.themes = (q.get('about') || '').split(',').filter(Boolean);
+    S.ex = (q.get('not') || '').split(',').filter(Boolean); S.len = q.get('length') || 'any';
+    S.langs = (q.get('lang') || 'en').split(','); S.step = q.get('view') === 'picks' ? 3 : (S.mood ? 1 : 0); showResume = false;
+  }
+  setGrade(S.mood); renderTrail(); renderStep(false); renderStrip(); renderHome(); peekVis();
+})();
+</script>
+</body>
+</html>

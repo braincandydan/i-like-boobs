@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NotFlix · Steer by example (mockup)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Schibsted+Grotesk:wght@400;500;600;700&family=Anton&family=Bodoni+Moda:ital,opsz,wght@1,6..96,700&family=Rubik+Mono+One&family=Shrikhand&family=Italiana&family=Abril+Fatface&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ground:#120e14; --surface:#1b1520; --surface-2:#251d2b; --surface-3:#30263a;
+  --line:#3a2f42; --line-2:#4c3f56;
+  --ink:#f4eee7; --ink-2:#c4b9c6; --ink-3:#998d9d;
+  --lean:#f2c14e; --lean-ink:#1d1405; --lean-soft:rgba(242,193,78,.14);
+  --not:#ff8f78; --not-soft:rgba(255,143,120,.12);
+  --brand:#e50914;
+  --r-card:10px; --r-ctl:8px;
+  --ease:cubic-bezier(.16,1,.3,1);
+  --display:'Big Shoulders Display', 'Arial Narrow', sans-serif;
+  --ui:'Schibsted Grotesk', system-ui, sans-serif;
+  --rail-w:340px;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark;scrollbar-color:var(--line-2) var(--ground)}
+body{margin:0;background:var(--ground);color:var(--ink);font:15px/1.45 var(--ui);-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+::selection{background:var(--lean);color:var(--lean-ink)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--lean);outline-offset:2px;border-radius:6px}
+svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- NAV ---------- */
+.nav{position:sticky;top:0;z-index:40;height:60px;display:flex;align-items:center;gap:28px;padding:0 32px;background:rgba(18,14,20,.92);backdrop-filter:saturate(1.2) blur(10px);border-bottom:1px solid var(--line)}
+.brand{font:900 30px/1 var(--display);letter-spacing:.01em;color:var(--brand);text-decoration:none;text-transform:uppercase}
+.nav ul{display:flex;gap:4px;list-style:none;margin:0;padding:0}
+.nav a.l{display:block;padding:8px 10px;border-radius:6px;color:var(--ink-2);text-decoration:none;font-weight:500;font-size:14px}
+.nav a.l:hover{color:var(--ink);background:var(--surface-2)}
+.nav a.l[aria-current]{color:var(--ink)}
+.nav a.l[aria-current]::after{content:"";display:block;height:2px;background:var(--ink);margin-top:4px;border-radius:2px}
+.nav .grow{flex:1}
+.iconbtn{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:8px;border:0;background:transparent;color:var(--ink-2)}
+.iconbtn:hover{background:var(--surface-2);color:var(--ink)}
+.signin{padding:8px 14px;border-radius:8px;border:1px solid var(--line-2);background:transparent;font-weight:600;font-size:14px}
+.signin:hover{background:var(--surface-2)}
+.menu-btn{display:none}
+
+/* ---------- LAYOUT ---------- */
+.page{display:grid;grid-template-columns:minmax(0,1fr) var(--rail-w);gap:40px;padding:0 32px;max-width:1600px;margin:0 auto}
+main{min-width:0;padding:26px 0 80px}
+
+.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:40px;margin-bottom:18px}
+h1{font:800 clamp(36px,3.2vw,48px)/.95 var(--display);letter-spacing:-.005em;margin:0;text-transform:uppercase;max-width:none}
+h1 em{display:block}
+h1 em{font-style:normal;color:var(--lean)}
+.intro p{margin:0;color:var(--ink-2);max-width:46ch;font-size:15px}
+.intro p strong{color:var(--ink);font-weight:600}
+
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:20px;position:relative}
+.seg{display:inline-flex;padding:3px;border-radius:10px;background:var(--surface);border:1px solid var(--line)}
+.seg button{border:0;background:transparent;padding:7px 14px;border-radius:7px;font-weight:600;font-size:14px;color:var(--ink-2);min-height:36px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--ground)}
+.chipbtn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-weight:500;font-size:14px;color:var(--ink)}
+.chipbtn:hover{border-color:var(--line-2);background:var(--surface-2)}
+.chipbtn .muted{color:var(--ink-3)}
+.legend{margin-left:auto;display:flex;align-items:center;gap:14px;color:var(--ink-2);font-size:13px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend svg.i{width:16px;height:16px}
+.legend .k-more{color:var(--lean)} .legend .k-not{color:var(--not)}
+select.sort{appearance:none;min-height:40px;padding:0 34px 0 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23c4b9c6' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center;font-size:14px;font-weight:500}
+
+.langpop{position:absolute;top:calc(100% + 6px);left:var(--pop-left,180px);z-index:30;width:280px;padding:14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line-2);box-shadow:0 18px 40px -10px rgba(0,0,0,.6);display:none}
+.langpop.open{display:block}
+.langpop .lp-h{font-weight:600;margin:0 0 4px;font-size:14px}
+.langpop p{margin:0 0 10px;font-size:13px;color:var(--ink-2)}
+.langpop label{display:flex;align-items:center;gap:10px;padding:8px 6px;border-radius:6px;font-size:14px;cursor:pointer}
+.langpop label:hover{background:var(--surface-3)}
+.langpop input{accent-color:var(--lean);width:16px;height:16px}
+.langpop .n{margin-left:auto;color:var(--ink-3);font-size:12px}
+
+.status{display:flex;align-items:baseline;gap:12px;margin:0 0 14px;color:var(--ink-2);font-size:14px;min-height:21px}
+.status b{color:var(--ink);font-weight:600}
+
+/* ---------- WALL ---------- */
+.wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 20px;grid-auto-flow:row dense}
+.card{position:relative;display:flex;flex-direction:column;min-width:0;will-change:transform}
+.card.feat{grid-column:span 2}
+.feat-in{display:contents}
+.feat .feat-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 22px;height:100%}
+.feat .poster{grid-row:1/3}
+.feat .meta{padding-top:4px}
+.feat .acts{align-self:start;flex-wrap:wrap;grid-column:2}
+.feat .act.more{flex:1 1 100%}
+.feat .act.ico{flex:1}
+.poster{position:relative;aspect-ratio:2/3;border-radius:var(--r-card);overflow:hidden;isolation:isolate;box-shadow:0 10px 24px -14px rgba(0,0,0,.8);display:block;text-decoration:none;color:inherit}
+.poster:hover{filter:brightness(1.07)}
+.feat .poster{aspect-ratio:2/3}
+.badge{position:absolute;z-index:3;top:8px;left:8px;display:inline-flex;align-items:center;gap:4px;padding:3px 8px 3px 6px;border-radius:999px;font-size:12px;font-weight:700;background:var(--lean);color:var(--lean-ink);opacity:0;transform:translateY(-4px);transition:opacity .3s,transform .4s var(--ease)}
+.badge.on{opacity:1;transform:none}
+.badge.down{background:var(--surface-3);color:var(--ink-2)}
+.badge svg{width:12px;height:12px;stroke-width:2.6}
+.tag-wild{position:absolute;z-index:3;top:8px;right:8px;padding:3px 8px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.02em;background:rgba(18,14,20,.82);color:var(--ink);border:1px solid rgba(244,238,231,.35)}
+.meta{padding:10px 2px 0}
+.t{font-weight:600;font-size:15px;line-height:1.25;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.t a{color:inherit;text-decoration:none}
+.t a:hover{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ink-3)}
+.facts{margin-top:3px;font-size:13px;color:var(--ink-2);display:flex;flex-wrap:wrap;gap:0 8px}
+.facts .rt{color:var(--ink)}
+.facts{font-variant-numeric:lining-nums}
+.facts .rt small{color:var(--ink-3);font-size:12px}
+.why{margin-top:6px;font-size:12.5px;line-height:1.35;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.why b{color:var(--lean);font-weight:600}
+.why.wild b{color:var(--ink)}
+.acts{display:flex;gap:6px;margin-top:auto;padding-top:12px}
+.act{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;border-radius:var(--r-ctl);border:1px solid var(--line);background:var(--surface);font-size:13px;font-weight:600;color:var(--ink);padding:0 10px;transition:background .15s,border-color .15s,color .15s}
+.act svg.i{width:16px;height:16px}
+.act{white-space:nowrap}
+.act.more{flex:1;min-width:0}
+.act.more:hover{background:var(--lean);border-color:var(--lean);color:var(--lean-ink)}
+.act.ico{width:38px;padding:0;color:var(--ink-2)}
+.act.not:hover{color:var(--not);border-color:var(--not);background:var(--not-soft)}
+.act.seen:hover{color:var(--ink);border-color:var(--line-2);background:var(--surface-2)}
+
+.feat .t{font:800 34px/.95 var(--display);text-transform:uppercase;letter-spacing:.005em;-webkit-line-clamp:2}
+.feat .facts{font-size:14px;margin-top:6px}
+.feat .ov{margin:10px 0 0;color:var(--ink-2);font-size:14px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.feat .why{font-size:13.5px;min-height:0;margin-top:10px}
+.feat .acts{margin-top:0;padding-top:14px}
+.feat .act{min-height:42px;font-size:14px}
+.feat .act.ico{width:auto;padding:0 12px}
+.feat .act.ico span{display:inline}
+.act.ico span{display:none}
+.ftags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.ftags span{padding:3px 9px;border-radius:999px;font-size:12.5px;border:1px solid var(--line);color:var(--ink-2)}
+.ftags span.hit{border-color:rgba(242,193,78,.5);color:var(--lean);background:var(--lean-soft)}
+.play{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border-radius:var(--r-ctl);background:var(--ink);color:var(--ground);font-weight:700;font-size:14px;text-decoration:none;border:0}
+.play:hover{background:#fff}
+.play svg.i{fill:currentColor;stroke:none}
+.top-row{display:flex;gap:8px;margin-top:14px}
+.card.leaving{pointer-events:none}
+
+.more-wrap{display:flex;justify-content:center;margin-top:36px}
+.loadmore{min-height:44px;padding:0 22px;border-radius:10px;border:1px solid var(--line-2);background:transparent;font-weight:600}
+.loadmore:hover{background:var(--surface-2)}
+
+/* ---------- POSTER STAND-INS ---------- */
+.pa{position:absolute;inset:0;background:var(--bg)}
+.pa::after{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:overlay;opacity:.55;pointer-events:none}
+.pa .m{position:absolute;pointer-events:none}
+.m-sun{width:70%;aspect-ratio:1;border-radius:50%;left:15%;top:16%;background:var(--acc);opacity:.9}
+.m-ring{width:78%;aspect-ratio:1;border-radius:50%;left:11%;top:12%;border:2px solid var(--acc);opacity:.75}
+.m-bars{inset:0;background:repeating-linear-gradient(90deg,transparent 0 18%,var(--acc) 18% 19%);opacity:.35}
+.m-horizon{left:0;right:0;top:52%;height:48%;background:var(--acc);opacity:.85}
+.m-grid{inset:0;background:linear-gradient(var(--acc) 1px,transparent 1px) 0 0/100% 12.5%,linear-gradient(90deg,var(--acc) 1px,transparent 1px) 0 0/16.66% 100%;opacity:.28}
+.m-slash{left:-20%;right:-20%;top:38%;height:16%;background:var(--acc);transform:rotate(-24deg);opacity:.9}
+.m-frame{inset:7%;border:1.5px solid var(--acc);opacity:.7}
+.pt{position:absolute;left:8%;right:8%;color:var(--fg);z-index:2;overflow-wrap:break-word;hyphens:manual}
+.pt .y{display:block;font:600 9.5px/1 var(--ui);letter-spacing:.24em;text-transform:uppercase;opacity:.8;margin-bottom:6px}
+.l-bottom .pt{bottom:7%}
+.l-top .pt{top:7%}
+.l-center .pt{top:50%;transform:translateY(-50%);text-align:center}
+.l-center .pt .y{margin:8px 0 0}
+.f-anton .pt b{font:400 clamp(22px,2.3vw,34px)/.9 'Anton',sans-serif;text-transform:uppercase;display:block}
+.f-bodoni .pt b{font:italic 700 clamp(21px,2vw,30px)/.95 'Bodoni Moda',serif;display:block}
+.f-rubik .pt b{font:400 clamp(15px,1.4vw,20px)/1.02 'Rubik Mono One',sans-serif;text-transform:uppercase;display:block}
+.f-shrik .pt b{font:400 clamp(21px,2vw,29px)/1 'Shrikhand',serif;display:block}
+.f-ital .pt b{font:400 clamp(22px,2.2vw,32px)/1 'Italiana',serif;text-transform:uppercase;letter-spacing:.04em;display:block}
+.f-abril .pt b{font:400 clamp(22px,2.1vw,31px)/.98 'Abril Fatface',serif;display:block}
+.feat .f-anton .pt b{font-size:clamp(34px,3.2vw,50px)}
+.feat .f-bodoni .pt b{font-size:clamp(30px,2.9vw,44px)}
+.feat .f-rubik .pt b{font-size:clamp(20px,1.9vw,28px)}
+.feat .f-shrik .pt b{font-size:clamp(30px,2.9vw,44px)}
+.feat .f-ital .pt b{font-size:clamp(30px,3vw,46px)}
+.feat .f-abril .pt b{font-size:clamp(30px,2.9vw,44px)}
+.pt b{zoom:var(--z,1)}
+.feat .pt .y{font-size:11px}
+.toplabel{position:absolute;z-index:3;left:12px;bottom:12px;padding:5px 10px;border-radius:999px;background:rgba(18,14,20,.85);font-size:12px;font-weight:600;color:var(--ink);display:none}
+
+/* ---------- RAIL ---------- */
+.rail{position:sticky;top:60px;align-self:start;height:calc(100vh - 60px);overflow:auto;padding:26px 0 30px;scrollbar-width:thin}
+.rail-in{display:flex;flex-direction:column;gap:26px}
+.rail h2{font:800 28px/1 var(--display);text-transform:uppercase;margin:0;letter-spacing:.005em}
+.rail h3{margin:0 0 10px;font-size:13px;font-weight:600;color:var(--ink-2)}
+.sheet-head{display:flex;align-items:center;justify-content:space-between}
+.sheet-close{display:none}
+.learned{padding:18px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.sentence{font-size:17px;line-height:1.75;margin:0}
+.sentence .lbl{color:var(--ink-2);margin-right:4px}
+.tok{display:inline-flex;align-items:center;gap:4px;margin:2px 2px;padding:1px 4px 1px 10px;border-radius:999px;font-size:14.5px;font-weight:600;line-height:26px;vertical-align:middle;animation:tokIn .5s var(--ease)}
+.tok.lean{background:var(--lean-soft);color:var(--lean);border:1px solid rgba(242,193,78,.4)}
+.tok.not{background:var(--not-soft);color:var(--not);border:1px solid rgba(255,143,120,.4)}
+.tok.not::before{content:"no";font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.85;margin-right:2px}
+.tok button{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:0;background:transparent;color:inherit;opacity:.75}
+.tok button:hover{opacity:1;background:rgba(255,255,255,.1)}
+.tok button svg{width:12px;height:12px;stroke-width:2.4}
+@keyframes tokIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+.empty-learn{margin:0;color:var(--ink-2);font-size:14.5px;line-height:1.55}
+.empty-learn strong{color:var(--ink)}
+.strength{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:12.5px;color:var(--ink-3)}
+.strength i{display:block;flex:1;height:4px;border-radius:2px;background:var(--surface-3);overflow:hidden}
+.strength i::after{content:"";display:block;height:100%;width:var(--s,0%);background:var(--lean);transition:width .6s var(--ease)}
+.seeds{display:flex;flex-direction:column;gap:6px}
+.seed{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 6px;border-radius:10px;background:var(--surface);border:1px solid var(--line);animation:tokIn .45s var(--ease)}
+.seed .mini{position:relative;width:30px;height:45px;border-radius:4px;overflow:hidden;flex:none}
+.seed .mini .pt{display:none}
+.seed .st{flex:1;min-width:0;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seed .st small{display:block;font-weight:500;color:var(--ink-3);font-size:12px}
+.seed.neg .st small{color:var(--not)}
+.seed .x{width:32px;height:32px;border-radius:8px;border:0;background:transparent;color:var(--ink-3);display:grid;place-items:center}
+.seed .x:hover{background:var(--surface-3);color:var(--ink)}
+.seed .x svg{width:14px;height:14px}
+.mood-seed .mini{display:grid;place-items:center;background:var(--surface-3);color:var(--lean)}
+
+.slider{margin-bottom:18px}
+.slider .row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.slider .row b{font-size:14px;font-weight:600}
+.slider .row output{font-size:13px;color:var(--ink-2)}
+.slider .row output.set{color:var(--lean)}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-3);margin-top:6px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--track)}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--track)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;background:var(--ink);border:4px solid var(--ground);box-shadow:0 0 0 1.5px var(--ink-3),0 4px 10px rgba(0,0,0,.5)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--ink);border:4px solid var(--ground);box-shadow:0 0 0 1.5px var(--ink-3)}
+input[type=range]:focus-visible{outline:none}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 2px var(--lean),0 4px 10px rgba(0,0,0,.5)}
+#tone{--track:linear-gradient(90deg,#f3e3b6,#d99a6c 35%,#6c3a5c 70%,#24121f)}
+#effort{--track:linear-gradient(90deg,#9cc9b8,#7d8fae 50%,#b0558a)}
+.center-tick{position:relative}
+.center-tick input{position:relative;z-index:1}
+.center-tick::after{content:"";position:absolute;left:50%;top:6px;width:2px;height:16px;margin-left:-1px;background:var(--ink-3);border-radius:1px;pointer-events:none;z-index:0}
+
+.moods{display:flex;flex-wrap:wrap;gap:6px}
+.mood{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:13.5px;font-weight:500;color:var(--ink-2)}
+.mood:hover{color:var(--ink);border-color:var(--line-2);background:var(--surface)}
+.mood[aria-pressed="true"]{background:var(--lean-soft);border-color:rgba(242,193,78,.5);color:var(--lean)}
+.rail-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:18px;border-top:1px solid var(--line)}
+.reset{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line-2);background:transparent;font-weight:600;font-size:14px}
+.reset:hover{background:var(--surface-2)}
+.reset[disabled]{opacity:.45;cursor:default;background:transparent}
+.remember{font-size:12px;color:var(--ink-3);text-align:right}
+.how{font-size:13px;line-height:1.55;color:var(--ink-2);margin:0}
+.how summary{cursor:pointer;color:var(--ink);font-weight:600;font-size:13.5px;list-style:none;display:flex;align-items:center;gap:6px}
+.how summary::-webkit-details-marker{display:none}
+.how summary svg{width:14px;height:14px;transition:transform .2s}
+.how[open] summary svg{transform:rotate(90deg)}
+.how p{margin:8px 0 0}
+.seencount{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--ink-2)}
+.linkbtn{border:0;background:none;padding:6px 0;color:var(--ink);font-weight:600;font-size:13px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line-2)}
+
+/* ---------- TOAST / MOBILE BAR ---------- */
+.toast{position:fixed;left:50%;bottom:24px;z-index:60;transform:translate(-50%,20px);opacity:0;display:flex;align-items:center;gap:14px;padding:10px 10px 10px 16px;border-radius:12px;background:var(--ink);color:var(--ground);font-size:14px;font-weight:500;box-shadow:0 16px 40px -10px rgba(0,0,0,.7);transition:opacity .25s,transform .45s var(--ease);pointer-events:none;max-width:calc(100vw - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{border:0;background:var(--ground);color:var(--ink);border-radius:8px;min-height:34px;padding:0 12px;font-weight:700;font-size:13px}
+.tastebar{display:none}
+.scrim{display:none}
+footer{grid-column:1/-1;border-top:1px solid var(--line);padding:22px 0 40px;display:flex;justify-content:space-between;gap:20px;color:var(--ink-3);font-size:12.5px}
+footer a{color:var(--ink-2)}
+
+/* ---------- TABLET / MOBILE ---------- */
+@media (max-width:1240px){ .wall{grid-template-columns:repeat(3,minmax(0,1fr))} .legend{display:none} }
+@media (max-width:1023px){
+  .page{grid-template-columns:1fr;padding:0 16px}
+  .nav{padding:0 16px;gap:12px}
+  .nav ul,.signin{display:none}
+  .menu-btn{display:inline-grid}
+  main{padding:20px 0 120px}
+  .intro{flex-direction:column;align-items:flex-start;gap:10px;margin-bottom:16px}
+  h1{font-size:40px;max-width:none}
+  .intro p{font-size:14.5px}
+  .toolbar{gap:8px;padding:10px 0;margin-bottom:14px}
+  .seg button{padding:6px 12px}
+  .chipbtn,select.sort{min-height:40px;font-size:13.5px}
+  .chipbtn .muted{display:none}
+  .feat .ftags{display:none}
+  .intro .more-sent{display:none}
+  .toolbar{flex-wrap:nowrap}
+  .sort-wrap{flex:1;min-width:0}
+  .sort-wrap select{width:100%}
+  .langpop{left:0;right:0;width:auto}
+  .wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}
+  .card.feat{grid-column:span 2;grid-row:auto}
+  .feat .feat-in{grid-template-columns:44% 1fr;grid-template-rows:auto auto;gap:14px 14px}
+  .feat .poster{grid-row:auto}
+  .feat .meta{padding-top:0}
+  .feat .t{font-size:28px}
+  .feat .ov{-webkit-line-clamp:4;font-size:13.5px}
+  .feat .acts{grid-column:1/-1}
+  .feat .act.more{flex:1.4}
+  .feat .top-row{grid-column:1/-1;margin-top:0}
+  .feat .f-anton .pt b{font-size:34px}.feat .f-bodoni .pt b,.feat .f-shrik .pt b,.feat .f-abril .pt b,.feat .f-ital .pt b{font-size:30px}.feat .f-rubik .pt b{font-size:19px}
+  .f-anton .pt b{font-size:26px}.f-bodoni .pt b,.f-shrik .pt b,.f-abril .pt b,.f-ital .pt b{font-size:23px}.f-rubik .pt b{font-size:15px}
+  .act{min-height:44px}
+  .act.ico{width:44px}
+  .act.more .long{display:none}
+  .why{font-size:12.5px}
+  /* rail -> bottom sheet */
+  .rail{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:70;height:auto;max-height:86vh;padding:8px 18px 24px;background:var(--surface);border-top:1px solid var(--line-2);border-radius:18px 18px 0 0;transform:translateY(105%);transition:transform .45s var(--ease);box-shadow:0 -20px 50px rgba(0,0,0,.6)}
+  .rail.open{transform:none}
+  .rail::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line-2);margin:4px auto 14px}
+  .rail-in{gap:22px}
+  .learned{background:var(--surface-2)}
+  .sheet-close{display:inline-grid}
+  .scrim{display:block;position:fixed;inset:0;z-index:65;background:rgba(8,6,9,.6);opacity:0;pointer-events:none;transition:opacity .3s}
+  .scrim.on{opacity:1;pointer-events:auto}
+  .tastebar{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:50;align-items:center;gap:12px;padding:10px 10px 10px 16px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line-2);box-shadow:0 14px 34px -8px rgba(0,0,0,.75);text-align:left;width:auto}
+  .tastebar .tb-txt{flex:1;min-width:0;font-size:13.5px;line-height:1.3}
+  .tastebar .tb-txt small{display:block;color:var(--ink-3);font-size:12px}
+  .tastebar .tb-txt > span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+  .tastebar .tb-txt span .y{color:var(--lean);font-weight:600}
+  .tastebar .tb-txt span .n{color:var(--not);font-weight:600}
+  .tastebar .tb-go{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:10px;background:var(--ink);color:var(--ground);font-weight:700;font-size:13.5px}
+  .toast{left:12px;right:12px;bottom:88px;transform:translateY(20px);max-width:none;justify-content:space-between}
+  .toast.on{transform:none}
+  footer{flex-direction:column;padding-bottom:100px}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-not" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.4-3.6-8.5S9.5 6.1 12 3.5z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5l1.9 5.6 5.6 1.9-5.6 1.9L12 18.5l-1.9-5.6L4.5 11l5.6-1.9z"/></symbol>
+</svg>
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="#">NotFlix</a>
+  <ul>
+    <li><a class="l" href="#" aria-current="page">Home</a></li>
+    <li><a class="l" href="#">Movies</a></li>
+    <li><a class="l" href="#">TV Shows</a></li>
+    <li><a class="l" href="#">Find</a></li>
+    <li><a class="l" href="#">Live</a></li>
+    <li><a class="l" href="#">Watchlist</a></li>
+  </ul>
+  <span class="grow"></span>
+  <button class="iconbtn" aria-label="Search"><svg class="i"><use href="#i-search"/></svg></button>
+  <button class="signin">Sign in</button>
+  <button class="iconbtn menu-btn" aria-label="Menu"><svg class="i"><use href="#i-menu"/></svg></button>
+</nav>
+
+<div class="page">
+<main id="main">
+  <div class="intro">
+    <h1>Tap what looks good. <em>The wall learns.</em></h1>
+    <p id="introP"><strong>No forms.</strong> React to any title below and the whole wall re-sorts around your taste.<span class="more-sent"> The panel <span class="where-d">on the right</span><span class="where-m" hidden>at the bottom</span> says, in plain words, what it picked up.</span></p>
+  </div>
+
+  <div class="toolbar" role="toolbar" aria-label="What to show">
+    <div class="seg" role="group" aria-label="Type">
+      <button data-media="movie" aria-pressed="true">Movies</button>
+      <button data-media="tv" aria-pressed="false">TV</button>
+    </div>
+    <button class="chipbtn" id="langBtn" aria-expanded="false" aria-controls="langPop"><svg class="i"><use href="#i-globe"/></svg><span id="langLbl">English</span><span class="muted">+ add</span></button>
+    <div class="sort-wrap">
+      <label class="sr" for="sort">Order</label>
+      <select class="sort" id="sort">
+        <option value="rank">Best for you</option>
+        <option value="gems">Hidden gems first</option>
+        <option value="new">Newest first</option>
+      </select>
+    </div>
+    <div class="legend" aria-hidden="true">
+      <span class="k-more"><svg class="i"><use href="#i-plus"/></svg>More like this</span>
+      <span class="k-not"><svg class="i"><use href="#i-not"/></svg>Not for me</span>
+      <span><svg class="i"><use href="#i-eye"/></svg>Seen it</span>
+    </div>
+    <div class="langpop" id="langPop" role="dialog" aria-label="Languages">
+      <p class="lp-h">Languages</p>
+      <p>English titles by default. Add others and they join the wall.</p>
+      <div id="langList"></div>
+    </div>
+  </div>
+
+  <h2 class="sr">Your wall</h2>
+  <p class="status" id="status" aria-live="polite"></p>
+  <div class="wall" id="wall"></div>
+  <div class="more-wrap"><button class="loadmore" id="loadmore">Show more</button></div>
+</main>
+
+<aside class="rail" id="rail" aria-label="Your taste">
+  <div class="rail-in">
+    <div class="sheet-head">
+      <h2>Your taste, so far</h2>
+      <button class="iconbtn sheet-close" id="sheetClose" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
+    </div>
+
+    <section class="learned" aria-labelledby="lh">
+      <h3 id="lh" class="sr">What the wall has learned</h3>
+      <div id="learned"></div>
+      <div class="strength" id="strength"><span id="strengthLbl">Not steering yet</span><i></i></div>
+    </section>
+
+    <section id="seedSec" aria-labelledby="sh">
+      <h3 id="sh">Steering from</h3>
+      <div class="seeds" id="seeds"></div>
+    </section>
+
+    <section aria-labelledby="nh">
+      <h3 id="nh">Nudge without picking anything</h3>
+      <div class="slider">
+        <div class="row"><b>Tone</b><output id="toneOut" for="tone">Either</output></div>
+        <div class="center-tick"><input type="range" id="tone" min="-100" max="100" step="1" value="0" aria-describedby="toneEnds"></div>
+        <div class="ends" id="toneEnds"><span>Light</span><span>Dark</span></div>
+      </div>
+      <div class="slider">
+        <div class="row"><b>Effort</b><output id="effortOut" for="effort">Either</output></div>
+        <div class="center-tick"><input type="range" id="effort" min="-100" max="100" step="1" value="0" aria-describedby="effortEnds"></div>
+        <div class="ends" id="effortEnds"><span>Comfort watch</span><span>Challenging</span></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="mh">
+      <h3 id="mh">Or jump-start with a mood</h3>
+      <div class="moods" id="moods"></div>
+    </section>
+
+    <div class="seencount" id="seenRow"></div>
+
+    <details class="how">
+      <summary><svg class="i"><use href="#i-chev"/></svg>How the wall decides</summary>
+      <p>When you tap <b>More like this</b>, we pull that title’s TMDB recommendations and its keywords, genres and decade, and lift anything that shares them. <b>Not for me</b> does the opposite. Ratings are weighted by how many people voted, so a 9.8 from 12 votes never outranks an 8.1 from 20,000. A wildcard slot keeps you out of a rut.</p>
+    </details>
+
+    <div class="rail-foot">
+      <button class="reset" id="reset"><svg class="i"><use href="#i-reset"/></svg>Start over</button>
+      <span class="remember">Remembered on<br>this device</span>
+    </div>
+  </div>
+</aside>
+
+<footer>
+  <span>Mockup. Posters are typographic stand-ins; titles, ratings and vote counts are illustrative.</span>
+  <span>Data from <a href="#">The Movie Database (TMDB)</a>. NotFlix is not endorsed by TMDB.</span>
+</footer>
+</div>
+
+<button class="tastebar" id="tastebar" aria-controls="rail" aria-expanded="false">
+  <span class="tb-txt"><small id="tbSmall">Your taste</small><span id="tbLine">Tap anything you like the look of</span></span>
+  <span class="tb-go"><svg class="i"><use href="#i-sliders"/></svg>Tune</span>
+</button>
+<div class="scrim" id="scrim"></div>
+<div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastUndo">Undo</button></div>
+
+<script>
+/* ---------------- DATA (illustrative, TMDB-shaped) ---------------- */
+// g genres · k keywords (TMDB keyword tags) · d dark 0..1 · c challenging 0..1 · rec ids (≈ TMDB /recommendations)
+// p: [bg-a, bg-b, accent, fg, font, layout, motif]
+const M = [
+ {id:'heat',t:'Heat',y:1995,rt:170,r:7.9,v:7400,g:['crime','thriller','action'],k:['heist','slow-burn','cat-and-mouse','ensemble'],d:.7,c:.5,rec:['sicario','drive','nocountry','prisoners'],sp:'Slow-burn crime',ov:'A meticulous thief and the obsessive detective hunting him circle each other across Los Angeles.',p:['#0d2a3a','#06121a','#3f7fa3','#e9f1f5','anton','l-bottom','m-horizon']},
+ {id:'zodiac',t:'Zodiac',y:2007,rt:157,r:7.5,v:10200,g:['crime','mystery','thriller'],k:['serial killer','slow-burn','true story','obsession'],d:.8,c:.7,rec:['prisoners','memento','gonegirl'],sp:'True crime, obsessive',ov:'A cartoonist becomes consumed by the hunt for the killer taunting San Francisco in coded letters.',p:['#e8d9a8','#c9b37a','#1b1712','#1b1712','rubik','l-top','m-grid']},
+ {id:'paddington',t:'Paddington 2',y:2017,rt:104,r:7.6,v:3400,g:['comedy','family','adventure'],k:['feel-good','heist','wholesome'],d:.05,c:.15,rec:['grandbudapest','up','toystory'],sp:'Feel-good',ov:'Framed for stealing a rare pop-up book, a polite bear turns a prison kitchen into the best place in London.',p:['#bfe0f2','#7fb6d9','#d93a2b','#14243a','shrik','l-bottom','m-sun']},
+ {id:'arrival',t:'Arrival',y:2016,rt:116,r:7.6,v:18100,g:['scifi','drama'],k:['first contact','mind-bending','grief','slow-burn'],d:.45,c:.8,rec:['interstellar','br2049','eternal'],sp:'Quiet, big-idea sci-fi',ov:'A linguist races to decode the language of visitors before fear turns their arrival into war.',p:['#cfd3cf','#8b928f','#2a2f2e','#1d2120','ital','l-center','m-ring']},
+ {id:'knivesout',t:'Knives Out',y:2019,rt:131,r:7.8,v:13600,g:['mystery','comedy','crime'],k:['whodunit','twist ending','ensemble'],d:.3,c:.35,rec:['grandbudapest','gonegirl'],sp:'Whodunit fun',ov:'A famous crime novelist dies after his birthday party, and every one of his ungrateful family had a motive.',p:['#3a1414','#190707','#c69b5a','#f3e2c4','abril','l-center','m-frame']},
+ {id:'madmax',t:'Mad Max: Fury Road',y:2015,rt:121,r:7.6,v:22400,g:['action','adventure','scifi'],k:['survival','dystopia','chase'],d:.65,c:.35,rec:['dune2','childrenofmen'],sp:'Pure adrenaline',ov:'In a desert wasteland, a rebel driver and a drifter flee a warlord across two hours of nonstop pursuit.',p:['#f08a2c','#a7361b','#ffd08a','#1d0d05','anton','l-top','m-sun']},
+ {id:'beforesunrise',t:'Before Sunrise',y:1995,rt:101,r:7.7,v:3900,g:['romance','drama'],k:['conversation','slow-burn','one night'],d:.15,c:.55,rec:['pastlives','eternal','ladybird'],sp:'Talky romance',ov:'Two strangers step off a train in Vienna and talk until dawn, knowing the night has to end.',p:['#f2c6a8','#d98f7a','#fff3e6','#3b1d1a','bodoni','l-bottom','m-sun']},
+ {id:'getout',t:'Get Out',y:2017,rt:104,r:7.6,v:17200,g:['horror','mystery','thriller'],k:['twist ending','social commentary','paranoia'],d:.8,c:.55,rec:['hereditary','thething','nightcrawler'],sp:'Smart horror',ov:'A weekend with his girlfriend’s parents gets stranger with every smile.',p:['#111','#000','#e3e3e3','#f2f2f2','rubik','l-center','m-ring']},
+ {id:'grandbudapest',t:'The Grand Budapest Hotel',y:2014,rt:100,r:8.0,v:15300,g:['comedy','drama','adventure'],k:['quirky','heist','ensemble'],d:.3,c:.35,rec:['paddington','knivesout','lebowski'],sp:'Quirky comedy',ov:'A legendary concierge and his lobby boy are swept up in the theft of a priceless painting.',p:['#f1a9b8','#d77790','#7b2a52','#3a0f24','ital','l-top','m-frame']},
+ {id:'prisoners',t:'Prisoners',y:2013,rt:153,r:8.1,v:12300,g:['crime','thriller','drama'],k:['slow-burn','kidnapping','revenge','moral dilemma'],d:.9,c:.65,rec:['zodiac','sicario','gonegirl'],sp:'Dark & tense',ov:'When his daughter goes missing, a father takes the investigation, and the law, into his own hands.',p:['#4a5257','#1f2427','#a9b4b9','#e7edef','anton','l-bottom','m-bars']},
+ {id:'eeaao',t:'Everything Everywhere All at Once',y:2022,rt:140,r:7.7,v:7100,g:['scifi','comedy','action'],k:['multiverse','mind-bending','quirky','family'],d:.35,c:.7,rec:['eternal','inception'],sp:'Wild & mind-bending',ov:'A laundromat owner, mid tax audit, discovers she must save every version of the universe.',p:['#ff6aa9','#7a3cff','#ffe14d','#120a24','rubik','l-center','m-ring']},
+ {id:'inception',t:'Inception',y:2010,rt:148,r:8.4,v:37200,g:['scifi','action','thriller'],k:['heist','mind-bending','twist ending'],d:.5,c:.6,rec:['interstellar','memento','heat'],sp:'Blockbuster puzzle',ov:'A thief who steals secrets from dreams is hired to plant one instead.',p:['#2f3c48','#11171d','#c2cdd6','#eef3f6','anton','l-top','m-grid']},
+ {id:'lms',t:'Little Miss Sunshine',y:2006,rt:101,r:7.6,v:7000,g:['comedy','drama'],k:['road trip','feel-good','quirky','family'],d:.25,c:.3,rec:['ladybird','up'],sp:'Warm & funny',ov:'A broke, bickering family crams into a yellow VW bus to get their daughter to a pageant.',p:['#ffd23f','#f2a516','#1b1b1b','#ffd23f','shrik','l-bottom','m-horizon']},
+ {id:'nocountry',t:'No Country for Old Men',y:2007,rt:122,r:7.9,v:12100,g:['crime','thriller'],k:['slow-burn','neo-western','cat-and-mouse'],d:.9,c:.7,rec:['heat','sicario','fargo'],sp:'Bleak & brilliant',ov:'A hunter takes a case of cartel money from a desert massacre and is pursued by an unstoppable killer.',p:['#d6b58a','#9b7446','#3a2412','#f3e2c8','anton','l-bottom','m-horizon']},
+ {id:'lotr',t:'The Fellowship of the Ring',y:2001,rt:179,r:8.4,v:25600,g:['fantasy','adventure'],k:['epic','friendship','quest'],d:.4,c:.35,rec:['dune2'],sp:'Epic fantasy',ov:'A quiet hobbit inherits a ring of terrible power and sets out to destroy it.',p:['#2e3b24','#121a0e','#d4b25c','#f0e6c6','ital','l-center','m-ring']},
+ {id:'whiplash',t:'Whiplash',y:2014,rt:107,r:8.4,v:15600,g:['drama','music'],k:['obsession','music','mentor'],d:.55,c:.5,rec:['nightcrawler','socialnetwork'],sp:'Intense drama',ov:'A young drummer and a ruthless conductor push each other past every limit.',p:['#1a1a1a','#000','#e8a33c','#f6e7c8','anton','l-top','m-slash']},
+ {id:'hereditary',t:'Hereditary',y:2018,rt:127,r:7.3,v:8200,g:['horror','mystery','drama'],k:['grief','slow-burn','supernatural'],d:.95,c:.75,rec:['getout','shining'],sp:'Truly scary',ov:'After her secretive mother dies, a family begins to unravel in ways no one can explain.',p:['#2b1a14','#0c0705','#8f4a2b','#e8d2c3','bodoni','l-bottom','m-frame']},
+ {id:'moonlight',t:'Moonlight',y:2016,rt:111,r:7.4,v:7300,g:['drama'],k:['coming of age','slow-burn'],d:.5,c:.7,rec:['ladybird','pastlives'],sp:'Tender & quiet',ov:'Three chapters in the life of a young man in Miami, learning who he is allowed to be.',p:['#2a1fd1','#0a1355','#38c7d6','#e9f6ff','ital','l-bottom','m-sun']},
+ {id:'socialnetwork',t:'The Social Network',y:2010,rt:121,r:7.4,v:12300,g:['drama'],k:['true story','ambition','fast-talking'],d:.45,c:.45,rec:['whiplash','oppenheimer'],sp:'Sharp true story',ov:'A Harvard student builds a website that makes him a billionaire and costs him his only friend.',p:['#1e3c72','#0e1d3a','#9ab6e6','#f1f5fb','rubik','l-top','m-grid']},
+ {id:'oceans',t:'Ocean’s Eleven',y:2001,rt:116,r:7.4,v:11300,g:['crime','comedy'],k:['heist','ensemble','feel-good'],d:.15,c:.15,rec:['heat','inception','grandbudapest'],sp:'Slick & easy',ov:'Fresh out of prison, Danny Ocean assembles eleven specialists to rob three Las Vegas casinos at once.',p:['#0f5a3e','#05261a','#e9c46a','#f7eed3','abril','l-center','m-frame']},
+ {id:'memento',t:'Memento',y:2000,rt:113,r:8.2,v:14200,g:['mystery','thriller'],k:['twist ending','mind-bending','revenge'],d:.75,c:.85,rec:['inception','zodiac','gonegirl'],sp:'Puzzle box',ov:'A man who can’t form new memories hunts his wife’s killer using tattoos and Polaroids.',p:['#e9e3d6','#b9b0a0','#1a1a1a','#121212','anton','l-bottom','m-bars']},
+ {id:'toystory',t:'Toy Story',y:1995,rt:81,r:8.0,v:18400,g:['animation','family','comedy'],k:['friendship','feel-good'],d:.05,c:.1,rec:['up','spiderverse','paddington'],sp:'Animated classic',ov:'A pull-string cowboy feels replaced when a flashy space ranger arrives on his kid’s birthday.',p:['#64b5f6','#2a7bd1','#ffffff','#0d2a4d','shrik','l-top','m-sun']},
+ {id:'childrenofmen',t:'Children of Men',y:2006,rt:109,r:7.6,v:6200,g:['scifi','drama','thriller'],k:['dystopia','survival','one-take'],d:.8,c:.55,rec:['madmax','br2049'],sp:'Gritty near-future',ov:'In a world where no child has been born for 18 years, one weary man escorts a miracle to safety.',p:['#5d6460','#262a28','#b7bfba','#262a28','rubik','l-bottom','m-horizon']},
+ {id:'lebowski',t:'The Big Lebowski',y:1998,rt:117,r:7.8,v:7700,g:['comedy','crime'],k:['quirky','cult film','stoner'],d:.2,c:.3,rec:['fargo','grandbudapest'],sp:'Cult comedy',ov:'A laid-back bowler is mistaken for a millionaire and dragged into a botched kidnapping.',p:['#4a2a6a','#1b0f2a','#f0b44c','#fbeed6','shrik','l-center','m-bars']},
+ {id:'sicario',t:'Sicario',y:2015,rt:121,r:7.4,v:9400,g:['crime','thriller','action'],k:['slow-burn','cartel','conspiracy','moral dilemma'],d:.85,c:.55,rec:['heat','prisoners','nocountry'],sp:'Tense thriller',ov:'An idealistic FBI agent joins a shadowy task force at the US–Mexico border and loses her bearings.',p:['#c46a2f','#3a1508','#f6c08a','#3a1508','anton','l-bottom','m-horizon']},
+ {id:'interstellar',t:'Interstellar',y:2014,rt:169,r:8.4,v:36100,g:['scifi','adventure','drama'],k:['space','mind-bending','father-daughter'],d:.45,c:.6,rec:['arrival','inception','br2049'],sp:'Huge & emotional',ov:'With Earth failing, a pilot leaves his children to search for a new home beyond a wormhole.',p:['#0b0b10','#1d1d2a','#e9d7b0','#f2ecdf','ital','l-center','m-ring']},
+ {id:'eternal',t:'Eternal Sunshine of the Spotless Mind',y:2004,rt:108,r:8.1,v:15100,g:['scifi','drama','romance'],k:['mind-bending','breakup','memory'],d:.45,c:.7,rec:['beforesunrise','arrival','eeaao'],sp:'Bittersweet & strange',ov:'After a painful breakup, a man pays to have his ex erased from his memory, then changes his mind.',p:['#ff9e6d','#3b6fd8','#fff4e0','#fffaf2','bodoni','l-top','m-horizon']},
+ {id:'silence',t:'The Silence of the Lambs',y:1991,rt:119,r:8.3,v:16200,g:['crime','thriller','horror'],k:['serial killer','cat-and-mouse'],d:.9,c:.55,rec:['zodiac','prisoners'],sp:'Classic chills',ov:'A trainee FBI agent seeks the help of an imprisoned cannibal psychiatrist to catch another killer.',p:['#c9b9a4','#7c6a58','#2a1d15','#1f150e','bodoni','l-bottom','m-sun']},
+ {id:'spiderverse',t:'Into the Spider-Verse',y:2018,rt:117,r:8.4,v:16300,g:['animation','action','adventure'],k:['superhero','coming of age','multiverse'],d:.2,c:.3,rec:['toystory','eeaao'],sp:'Animated & electric',ov:'Brooklyn teen Miles Morales gets bitten, then meets five other Spider-People from other dimensions.',p:['#ff2e63','#2b0f4c','#00e5ff','#fff','rubik','l-top','m-slash']},
+ {id:'drive',t:'Drive',y:2011,rt:100,r:7.6,v:12600,g:['crime','drama'],k:['slow-burn','neo-noir','getaway driver'],d:.75,c:.55,rec:['heat','nightcrawler'],sp:'Stylish neo-noir',ov:'A quiet stunt driver who moonlights as a getaway man falls for his neighbour, then a job goes wrong.',p:['#ff4fa3','#1a0b2e','#ffd1e8','#1a0b2e','shrik','l-bottom','m-horizon']},
+ {id:'ladybird',t:'Lady Bird',y:2017,rt:94,r:7.3,v:9100,g:['comedy','drama'],k:['coming of age','mother-daughter','feel-good'],d:.2,c:.35,rec:['lms','moonlight','beforesunrise'],sp:'Funny & tender',ov:'A Sacramento senior fights with her mother, her school and herself in her last year at home.',p:['#f7b9a1','#e07a5f','#2d1e1a','#2d1e1a','abril','l-bottom','m-sun']},
+ {id:'gonegirl',t:'Gone Girl',y:2014,rt:149,r:7.9,v:19400,g:['mystery','thriller','drama'],k:['twist ending','marriage','media'],d:.85,c:.6,rec:['zodiac','prisoners','knivesout'],sp:'Twisty thriller',ov:'On their fifth anniversary his wife vanishes, and every clue points at him.',p:['#d8dde2','#8e99a3','#14181c','#14181c','ital','l-center','m-frame']},
+ {id:'bttf',t:'Back to the Future',y:1985,rt:116,r:8.3,v:20100,g:['adventure','comedy','scifi'],k:['time travel','feel-good'],d:.05,c:.15,rec:['toystory','oceans'],sp:'80s joyride',ov:'A teenager is sent thirty years into the past in a time-travelling DeLorean and must get his parents together.',p:['#ff7a1a','#c21d4a','#ffe600','#fff7d6','rubik','l-bottom','m-slash']},
+ {id:'thething',t:'The Thing',y:1982,rt:109,r:8.1,v:7000,g:['horror','scifi','mystery'],k:['survival','paranoia','isolation'],d:.9,c:.5,rec:['getout','shining'],sp:'Paranoid horror',ov:'At an Antarctic research station, something that can imitate anyone is already inside.',p:['#a8c6d8','#2b4659','#ffffff','#f4fbff','anton','l-center','m-bars']},
+ {id:'nightcrawler',t:'Nightcrawler',y:2014,rt:118,r:7.7,v:11100,g:['crime','thriller','drama'],k:['neo-noir','obsession','media'],d:.85,c:.6,rec:['drive','whiplash','gonegirl'],sp:'Unsettling',ov:'A driven loner discovers there’s money in filming LA’s night-time crashes and crimes.',p:['#ffb000','#3a1b00','#fff1c9','#fff6e0','anton','l-top','m-horizon']},
+ {id:'pastlives',t:'Past Lives',y:2023,rt:106,r:7.8,v:2100,g:['romance','drama'],k:['slow-burn','longing','conversation'],d:.3,c:.6,rec:['beforesunrise','moonlight'],sp:'Quiet heartbreak',ov:'Two childhood friends from Seoul meet again in New York, twenty years and one marriage later.',p:['#e7d8c9','#b6c7d6','#22303d','#e7d8c9','ital','l-bottom','m-horizon']},
+ {id:'dune2',t:'Dune: Part Two',y:2024,rt:166,r:8.1,v:6300,g:['scifi','adventure'],k:['epic','desert','war'],d:.6,c:.45,rec:['madmax','lotr','br2049'],sp:'Epic spectacle',ov:'Paul Atreides unites with the Fremen to take revenge on the conspirators who destroyed his family.',p:['#e0a15e','#7d3c12','#fff0d6','#2a1306','anton','l-bottom','m-sun']},
+ {id:'fargo',t:'Fargo',y:1996,rt:98,r:7.9,v:7300,g:['crime','thriller','comedy'],k:['small town','dark comedy','kidnapping'],d:.7,c:.45,rec:['nocountry','lebowski'],sp:'Dark comedy',ov:'A debt-ridden car salesman hires two crooks to kidnap his wife. A pregnant police chief follows the snow.',p:['#f4f6f8','#c7d2da','#9d1c1c','#1a1f24','abril','l-top','m-horizon']},
+ {id:'up',t:'Up',y:2009,rt:96,r:8.0,v:20400,g:['animation','family','adventure'],k:['grief','feel-good','friendship'],d:.2,c:.3,rec:['toystory','paddington'],sp:'Have a good cry',ov:'A widower ties thousands of balloons to his house and floats off to South America, with a stowaway.',p:['#7cc6ff','#2f8fdb','#ff5a5f','#0d2740','shrik','l-center','m-sun']},
+ {id:'oppenheimer',t:'Oppenheimer',y:2023,rt:181,r:8.1,v:9600,g:['drama','history'],k:['true story','ensemble','moral dilemma'],d:.6,c:.75,rec:['socialnetwork','interstellar'],sp:'Heavyweight drama',ov:'The physicist who led the Manhattan Project, before and after the world changed.',p:['#e4572e','#1b0d08','#ffd2a6','#fff0e0','anton','l-center','m-ring']},
+ {id:'shining',t:'The Shining',y:1980,rt:144,r:8.2,v:17200,g:['horror'],k:['slow-burn','isolation','supernatural'],d:.95,c:.65,rec:['hereditary','thething'],sp:'Slow dread',ov:'A writer takes his family to a snowed-in hotel for the winter. The hotel has other plans.',p:['#e2a73b','#7a1d14','#2b0a06','#2b0a06','rubik','l-top','m-grid']},
+ {id:'meangirls',t:'Mean Girls',y:2004,rt:97,r:7.1,v:8100,g:['comedy'],k:['high school','feel-good'],d:.05,c:.1,rec:['ladybird'],sp:'Easy laughs',ov:'Raised in Africa by zoologists, a new girl learns that high school is the real jungle.',p:['#ff8cc6','#ff4fa0','#fff','#3a0b25','shrik','l-bottom','m-frame']},
+ {id:'br2049',t:'Blade Runner 2049',y:2017,rt:164,r:7.6,v:14300,g:['scifi','drama'],k:['dystopia','slow-burn','neo-noir'],d:.65,c:.75,rec:['arrival','childrenofmen','drive'],sp:'Slow, gorgeous sci-fi',ov:'A new blade runner unearths a secret that could plunge what’s left of society into chaos.',p:['#ff8a3d','#0f4b5c','#ffd7a8','#0f4b5c','ital','l-bottom','m-horizon']},
+ // non-English (hidden until the language is added)
+ {id:'parasite',t:'Parasite',y:2019,rt:133,r:8.5,v:18900,lang:'ko',g:['comedy','thriller','drama'],k:['twist ending','social commentary','con'],d:.75,c:.6,rec:['getout','knivesout'],sp:'Korean · genre-bending',ov:'A poor family cons its way, one job at a time, into the household of the wealthy Parks.',p:['#5b6b4c','#20261a','#e8e2c4','#f3efdc','anton','l-bottom','m-bars']},
+ {id:'amelie',t:'Amélie',y:2001,rt:122,r:7.9,v:11400,lang:'fr',g:['comedy','romance'],k:['quirky','feel-good'],d:.1,c:.3,rec:['grandbudapest'],sp:'French · whimsical',ov:'A shy Parisian waitress secretly arranges small acts of happiness for strangers.',p:['#c8102e','#2c5f2d','#ffd166','#fff5e1','bodoni','l-center','m-sun']},
+ {id:'spirited',t:'Spirited Away',y:2001,rt:125,r:8.5,v:17100,lang:'ja',g:['animation','fantasy','family'],k:['coming of age','quirky'],d:.3,c:.5,rec:['toystory','up'],sp:'Japanese · animated',ov:'Trapped in a spirit world bathhouse, a ten-year-old works to free her parents.',p:['#d94f3d','#2c5d7c','#ffe8a3','#fff8e6','ital','l-bottom','m-ring']},
+];
+const T = [
+ {id:'bb',t:'Breaking Bad',y:2008,rt:'5 seasons',r:8.9,v:14900,g:['crime','drama','thriller'],k:['slow-burn','antihero','cat-and-mouse'],d:.85,c:.55,rec:['bcs','fargotv','ozark'],sp:'All-time great',ov:'A chemistry teacher with a terminal diagnosis starts cooking meth to provide for his family.',p:['#3f7d3b','#102610','#e7f2c0','#102610','anton','l-bottom','m-horizon']},
+ {id:'bear',t:'The Bear',y:2022,rt:'3 seasons',r:8.1,v:1500,g:['drama','comedy'],k:['grief','chaotic','food'],d:.45,c:.5,rec:['succession','fleabag'],sp:'Stressful & moving',ov:'A fine-dining chef comes home to run his late brother’s Chicago sandwich shop.',p:['#2f4f6f','#0f1d2b','#f2c14e','#f5f0e6','rubik','l-top','m-grid']},
+ {id:'severance',t:'Severance',y:2022,rt:'2 seasons',r:8.4,v:2600,g:['scifi','mystery','drama'],k:['mind-bending','corporate','dystopia'],d:.6,c:.7,rec:['dark','leftovers','twinpeaks'],sp:'Mind-bending',ov:'Office workers whose memories are surgically split between work and home begin to ask questions.',p:['#dfe8ea','#7fa3ad','#0e3a46','#0b2a33','ital','l-center','m-grid']},
+ {id:'lasso',t:'Ted Lasso',y:2020,rt:'3 seasons',r:8.4,v:3300,g:['comedy','drama'],k:['feel-good','sports','found family'],d:.05,c:.15,rec:['schitts','abbott','office'],sp:'Pure feel-good',ov:'An American football coach with no soccer experience is hired to manage a struggling London club.',p:['#f6d64a','#1a3a8f','#ffffff','#0b1a44','shrik','l-bottom','m-sun']},
+ {id:'mindhunter',t:'Mindhunter',y:2017,rt:'2 seasons',r:8.4,v:2800,g:['crime','drama'],k:['serial killer','slow-burn','true story'],d:.85,c:.7,rec:['truedet','bb'],sp:'Slow-burn true crime',ov:'Two FBI agents in 1977 interview imprisoned killers to understand how they think.',p:['#c7b892','#4b4232','#1a1710','#17140d','rubik','l-top','m-bars']},
+ {id:'fleabag',t:'Fleabag',y:2016,rt:'2 seasons',r:8.3,v:2200,g:['comedy','drama'],k:['grief','fourth wall','dark comedy'],d:.4,c:.45,rec:['bear','succession'],sp:'Sharp & sad-funny',ov:'A dry-witted woman navigates life, love and grief in London, while talking straight to you.',p:['#ff6b6b','#5a0f1c','#ffe3e3','#fff1f1','bodoni','l-bottom','m-frame']},
+ {id:'truedet',t:'True Detective',y:2014,rt:'4 seasons',r:8.3,v:3500,g:['crime','mystery','drama'],k:['slow-burn','serial killer','southern gothic'],d:.9,c:.7,rec:['mindhunter','fargotv','leftovers'],sp:'Brooding crime',ov:'Two Louisiana detectives revisit the ritual murder they thought they solved seventeen years ago.',p:['#8a6b3a','#1c140a','#e9d3a6','#1c140a','anton','l-bottom','m-horizon']},
+ {id:'schitts',t:'Schitt’s Creek',y:2015,rt:'6 seasons',r:8.2,v:1900,g:['comedy'],k:['feel-good','small town','found family'],d:.05,c:.1,rec:['lasso','abbott','office'],sp:'Cozy comedy',ov:'A wealthy family loses everything and moves to the small town they once bought as a joke.',p:['#f2ede4','#d6c9b3','#2a2a2a','#1d1d1d','abril','l-center','m-frame']},
+ {id:'succession',t:'Succession',y:2018,rt:'4 seasons',r:8.4,v:2400,g:['drama','comedy'],k:['family','power','dark comedy'],d:.65,c:.65,rec:['bear','fleabag'],sp:'Savage drama',ov:'The children of a media mogul circle the throne as their father refuses to step down.',p:['#1d2433','#0a0d14','#c8b27a','#f1ead8','ital','l-bottom','m-frame']},
+ {id:'office',t:'The Office',y:2005,rt:'9 seasons',r:8.6,v:4300,g:['comedy'],k:['workplace','feel-good','mockumentary'],d:.05,c:.1,rec:['abbott','schitts','lasso'],sp:'Comfort rewatch',ov:'A documentary crew follows the employees of a mid-sized paper company in Scranton.',p:['#e6edf2','#a9bccb','#183048','#132638','rubik','l-top','m-grid']},
+ {id:'chernobyl',t:'Chernobyl',y:2019,rt:'Miniseries',r:8.7,v:6200,g:['drama','history'],k:['true story','disaster','moral dilemma'],d:.9,c:.7,rec:['shogun','mindhunter'],sp:'Gripping true story',ov:'The 1986 nuclear disaster and the people who lied, and sacrificed, to contain it.',p:['#4d5a3a','#171c10','#d9e36b','#eef2c6','anton','l-center','m-bars']},
+ {id:'bcs',t:'Better Call Saul',y:2015,rt:'6 seasons',r:8.7,v:5400,g:['crime','drama'],k:['slow-burn','antihero','legal'],d:.7,c:.6,rec:['bb','ozark'],sp:'Patient crime saga',ov:'Small-time lawyer Jimmy McGill slowly becomes the man who would defend Walter White.',p:['#f2b134','#7a3b00','#fff4d6','#2a1300','abril','l-bottom','m-sun']},
+ {id:'arcane',t:'Arcane',y:2021,rt:'2 seasons',r:8.7,v:4400,g:['animation','scifi','action'],k:['sisters','steampunk'],d:.6,c:.45,rec:['severance'],sp:'Animated, grown-up',ov:'Two sisters on opposite sides of a war between a gleaming city and its underground.',p:['#2b9fb8','#3b0d4a','#ff5bc8','#f3fbff','rubik','l-bottom','m-slash']},
+ {id:'leftovers',t:'The Leftovers',y:2014,rt:'3 seasons',r:8.0,v:1400,g:['drama','mystery'],k:['grief','mind-bending','small town'],d:.75,c:.8,rec:['severance','truedet','dark'],sp:'Haunting',ov:'Three years after 2% of the world vanished, a small town tries to go on.',p:['#d6d6cf','#8e8e86','#2c2c2a','#222220','bodoni','l-center','m-ring']},
+ {id:'stranger',t:'Stranger Things',y:2016,rt:'5 seasons',r:8.6,v:18100,g:['scifi','mystery','horror'],k:['80s','friendship','small town'],d:.5,c:.3,rec:['dark','arcane'],sp:'Binge-worthy',ov:'When a boy vanishes in 1983 Indiana, his friends find a girl with powers and a door to somewhere else.',p:['#1a0303','#000','#e3261b','#ffd8d2','bodoni','l-top','m-frame']},
+ {id:'fargotv',t:'Fargo',y:2014,rt:'5 seasons',r:8.3,v:2700,g:['crime','drama','comedy'],k:['dark comedy','small town','anthology'],d:.7,c:.5,rec:['bb','truedet'],sp:'Anthology crime',ov:'True-ish crime stories from the frozen Midwest, a new cast every season.',p:['#eef3f6','#b8c8d2','#8d1515','#1a2026','abril','l-top','m-horizon']},
+ {id:'abbott',t:'Abbott Elementary',y:2021,rt:'4 seasons',r:8.0,v:600,g:['comedy'],k:['workplace','feel-good','mockumentary'],d:.05,c:.1,rec:['office','schitts'],sp:'Warm workplace',ov:'Underfunded Philadelphia teachers try to do right by their kids, on camera.',p:['#ffc93c','#ff7a3c','#123a7a','#10275a','shrik','l-bottom','m-sun']},
+ {id:'twinpeaks',t:'Twin Peaks',y:1990,rt:'3 seasons',r:8.2,v:1900,g:['mystery','drama','crime'],k:['surreal','small town','cult tv'],d:.7,c:.85,rec:['leftovers','severance'],sp:'Weird & wonderful',ov:'An FBI agent arrives in a logging town to investigate the murder of its homecoming queen.',p:['#5a1414','#1c0505','#d9d2c3','#f2ece0','ital','l-center','m-grid']},
+ {id:'shogun',t:'Shōgun',y:2024,rt:'Miniseries',r:8.6,v:1100,g:['drama','history','war'],k:['epic','political intrigue'],d:.65,c:.65,rec:['chernobyl','succession'],sp:'Epic & political',ov:'In 1600 Japan, a shipwrecked English pilot is pulled into a war for the shogunate.',p:['#a61b1b','#2a0707','#f3e0b5','#fbf1dc','bodoni','l-bottom','m-sun']},
+ {id:'ozark',t:'Ozark',y:2017,rt:'4 seasons',r:8.2,v:3000,g:['crime','drama','thriller'],k:['cartel','family','slow-burn'],d:.85,c:.5,rec:['bb','bcs'],sp:'Tense family crime',ov:'A financial adviser drags his family to the Missouri Ozarks to launder money for a cartel.',p:['#1d4e66','#081a24','#9fd3e6','#e6f6fb','anton','l-top','m-horizon']},
+ {id:'dark',t:'Dark',y:2017,rt:'3 seasons',r:8.4,v:6600,lang:'de',g:['scifi','mystery','drama'],k:['time travel','mind-bending','small town'],d:.85,c:.85,rec:['severance','leftovers'],sp:'German · time-loop puzzle',ov:'A child’s disappearance exposes four families and a time loop spanning 33 years.',p:['#1a1f1a','#050705','#bfc8b6','#e9eee4','rubik','l-center','m-ring']},
+];
+// First-visit spread: editorial order that spans tastes (real build: curatedSections + quality floor)
+const START={movie:['knivesout','heat','paddington','arrival','getout','grandbudapest','madmax','beforesunrise','zodiac','eeaao','toystory','nocountry','lms','hereditary','spiderverse','pastlives','inception','ladybird','drive','up','lebowski','interstellar','silence','bttf','whiplash','fargo'],
+ tv:['severance','lasso','bb','fleabag','mindhunter','office','chernobyl','arcane','bear','schitts','truedet','stranger','succession','abbott','leftovers','twinpeaks','bcs','shogun','fargotv','ozark']};
+const LANGS=[['en','English',null],['fr','French',1],['ja','Japanese',1],['ko','Korean',1],['de','German',1],['es','Spanish',0]];
+const MOODS=[
+ {id:'cozy',label:'Cozy',w:{'k:feel-good':1.6,'g:comedy':.6,'g:family':.5},tone:-1},
+ {id:'edge',label:'Edge of your seat',w:{'g:thriller':1.4,'k:cat-and-mouse':.8,'k:twist ending':.6}},
+ {id:'mind',label:'Mind-bending',w:{'k:mind-bending':1.8,'g:scifi':.6}},
+ {id:'cry',label:'Have a good cry',w:{'k:grief':1.6,'g:drama':.6}},
+ {id:'scary',label:'Scary',w:{'g:horror':2}},
+ {id:'laugh',label:'Laugh-out-loud',w:{'g:comedy':1.8}},
+];
+const LABEL={ 'k:slow-burn':'slow-burn','k:cat-and-mouse':'cat-and-mouse','k:twist ending':'twist endings','k:mind-bending':'mind-bending','k:feel-good':'feel-good','g:scifi':'sci-fi','k:true story':'true stories','k:serial killer':'serial killers','k:neo-noir':'neo-noir','k:dark comedy':'dark comedy','k:coming of age':'coming-of-age','k:moral dilemma':'moral dilemmas','k:social commentary':'social commentary','k:small town':'small towns'};
+const lab = tag => LABEL[tag] || (tag.startsWith('e:') ? tag.slice(2) : tag.slice(2).replace(/-/g,' '));
+const ALL=[...M.map(x=>({...x,media:'movie'})),...T.map(x=>({...x,media:'tv'}))];
+const BY=Object.fromEntries(ALL.map(x=>[x.id,x]));
+const era = y => (y<2000? (Math.floor(y/10)*10%100)+'s' : Math.floor(y/10)*10+'s');
+const tags = x => [...x.g.map(g=>'g:'+g),...x.k.map(k=>'k:'+k),'e:'+era(x.y)];
+const bay = x => (x.v*x.r + 1500*6.8)/(x.v+1500);
+const DF={}; ALL.forEach(x=>tags(x).forEach(t=>DF[t]=(DF[t]||0)+1));
+const idf = t => Math.min(1.6,Math.max(.45,Math.log(ALL.length/(DF[t]||1))/1.9));
+const fmtV = v => v>=1000 ? (v/1000).toFixed(v>=10000?0:1).replace('.0','')+'k' : v;
+
+/* ---------------- STATE ---------------- */
+const KEY='notflix-steer-v1';
+const fresh=()=>({media:'movie',langs:['en'],reactions:[],moods:[],dropped:[],tone:0,effort:0,sort:'rank',showSeen:false});
+let S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'null')||{});
+let history=[]; let prevRank={}; let shown=0; let lastDelta={};
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const snapshot=()=>JSON.stringify(S);
+
+/* ---------------- MODEL ---------------- */
+function weights(){
+  const w={};
+  const add=(k,v)=>w[k]=(w[k]||0)+v;
+  for(const r of S.reactions){
+    const x=BY[r.id]; if(!x||r.type==='seen') continue;
+    const s = r.type==='more'?1:-1;
+    x.g.forEach(g=>add('g:'+g, (s>0?.7:-.9)*idf('g:'+g)));
+    x.k.forEach(k=>add('k:'+k, (s>0?1:-.8)*idf('k:'+k)));
+    add('e:'+era(x.y), s>0?.45:-.25);
+  }
+  for(const id of S.moods){const m=MOODS.find(m=>m.id===id); for(const k in m.w) add(k,m.w[k]);}
+  for(const d of S.dropped) delete w[d];
+  return w;
+}
+function learned(w){
+  const lean=Object.entries(w).filter(([k,v])=>v>=.9).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k])=>k);
+  const not=Object.entries(w).filter(([k,v])=>v<=-.7&&(k.startsWith('g:')||v<=-1.2)).sort((a,b)=>a[1]-b[1]).slice(0,4).map(([k])=>k);
+  return {lean,not};
+}
+function rank(){
+  const w=weights();
+  const likes=S.reactions.filter(r=>r.type==='more').map(r=>BY[r.id]);
+  const gone=new Set(S.reactions.filter(r=>r.type!=='seen'||!S.showSeen).map(r=>r.id));
+  const tone=S.tone/100, eff=S.effort/100;
+  const steering = S.reactions.some(r=>r.type!=='seen') || S.moods.length || tone || eff;
+  let pool=ALL.filter(x=>x.media===S.media && S.langs.includes(x.lang||'en') && !gone.has(x.id));
+  for(const x of pool){
+    const q=(bay(x)-6.8)*1.1;
+    let aff=0; const contrib=[];
+    for(const t of tags(x)){ if(w[t]){aff+=w[t]; if(w[t]>0) contrib.push([t,w[t]]);} }
+    let recBy=null;
+    for(const l of likes){ if((l.rec||[]).includes(x.id)||(x.rec||[]).includes(l.id)){aff+=1.3; recBy=recBy||l;} }
+    let pen=0;
+    if(tone) pen+=Math.abs(tone)*Math.abs(x.d-(tone+1)/2)*3.2;
+    if(eff) pen+=Math.abs(eff)*Math.abs(x.c-(eff+1)/2)*3.2;
+    x._aff=aff; x._q=q; x._recBy=recBy; x._contrib=contrib.sort((a,b)=>b[1]-a[1]);
+    const si=START[S.media].indexOf(x.id);
+    const positive = likes.length || S.moods.length || tone || eff;
+    x._score = positive ? q*.8 + aff - pen : (si>=0 ? 100-si : q-10) + aff*6;
+    if(S.sort==='gems') x._score += (x.v<5000?1.6:x.v<10000?.6:-.4);
+    if(S.sort==='new') x._score = x.y + (steering? aff*.5 - pen : q*.1);
+  }
+  // diversity: greedy pick with penalty for repeating the lead genre
+  const out=[]; const rest=[...pool].sort((a,b)=>b._score-a._score);
+  const div = steering ? .45 : 0;
+  while(rest.length){
+    let bi=0,bs=-1e9;
+    for(let i=0;i<Math.min(rest.length,12);i++){
+      const x=rest[i]; const recent=out.slice(-3);
+      const p=recent.filter(o=>o.g[0]===x.g[0]).length*div;
+      const s=x._score-p; if(s>bs){bs=s;bi=i;}
+    }
+    out.push(rest.splice(bi,1)[0]);
+  }
+  // wildcard slots: a well-loved title outside the current lean
+  out.forEach(x=>x._wild=false);
+  if(steering && S.sort==='rank'){
+    for(const slot of [6,15]){
+      if(out.length<=slot+2) break;
+      const cand=out.slice(slot).filter(x=>x._aff<=0 && x.media===S.media).sort((a,b)=>bay(b)-bay(a))[0];
+      if(cand){ out.splice(out.indexOf(cand),1); out.splice(slot,0,cand); cand._wild=true; }
+    }
+  }
+  return {list:out,w,steering};
+}
+function why(x,steering,w){
+  if(x._wild) return `<span class="why wild"><b>Wildcard.</b> Outside your lean, but ${fmtV(x.v)} voters rate it ${x.r.toFixed(1)}.</span>`;
+  if(!steering) return `<b>${x.sp}.</b> ${x.v>=15000?'Widely loved':x.v<5000?'Fewer people have found it':'Rated well by '+fmtV(x.v)+' voters'}.`;
+  const likes=S.reactions.filter(r=>r.type==='more').map(r=>BY[r.id]);
+  let best=null,bn=0;
+  for(const l of likes){ const sh=tags(x).filter(t=>tags(l).includes(t)&&!t.startsWith('e:')&&!S.dropped.includes(t)).sort((a,b)=>idf(b)-idf(a)); if(sh.length>bn){bn=sh.length;best=[l,sh];} }
+  if(x._recBy && (!best||bn<2)) return `Often watched by people who liked <b>${x._recBy.t}</b>.`;
+  if(best && bn>=1) return `Shares <b>${best[1].slice(0,2).map(lab).join(', ')}</b> with ${best[0].t}.`;
+  const m=S.moods.map(id=>MOODS.find(m=>m.id===id)).find(m=>tags(x).some(t=>m.w[t]));
+  if(m) return `Fits your <b>${m.label.toLowerCase()}</b> pick.`;
+  if(S.tone||S.effort){ const bits=[]; if(S.tone) bits.push(x.d>.55?'dark':x.d<.35?'light':'in-between'); if(S.effort) bits.push(x.c>.55?'challenging':x.c<.35?'easy-going':'medium effort'); return `Matches your nudge: <b>${bits.join(', ')}</b>.`; }
+  return `<b>${x.sp}.</b> Rated ${x.r.toFixed(1)} by ${fmtV(x.v)}.`;
+}
+
+/* ---------------- VIEW ---------------- */
+const $=s=>document.querySelector(s);
+const wall=$('#wall');
+const els={};
+const isMobile=()=>matchMedia('(max-width:1023px)').matches;
+function posterHTML(x,cls=''){
+  const [a,b,acc,fg,font,layout,motif]=x.p;
+  return `<span class="pa f-${font} ${layout} ${cls}" style="--bg:linear-gradient(165deg,${a},${b});--acc:${acc};--fg:${fg}"><span class="m ${motif}"></span><span class="pt">${layout==='l-center'?'':`<span class="y">${x.y}</span>`}<b style="--z:${x.t.length>24?.62:x.t.length>15?.78:x.t.length>9?.9:1}">${x.t}</b>${layout==='l-center'?`<span class="y">${x.y}</span>`:''}</span></span>`;
+}
+function cardEl(x){
+  if(els[x.id]) return els[x.id];
+  const el=document.createElement('article');
+  el.className='card'; el.dataset.id=x.id;
+  el.innerHTML=`
+   <div class="feat-in">
+    <a class="poster" href="#" aria-label="${x.t}, details">${posterHTML(x)}<span class="badge"></span><span class="tag-wild" hidden>Wildcard</span></a>
+    <div class="meta">
+      <h3 class="t"><a href="#">${x.t}</a></h3>
+      <div class="facts"><span>${x.y}</span><span>${typeof x.rt==='number'?Math.floor(x.rt/60)+'h '+(x.rt%60)+'m':x.rt}</span><span class="rt">★ ${x.r.toFixed(1)} <small>· ${fmtV(x.v)} votes</small></span></div>
+      <p class="ov" hidden>${x.ov}</p>
+      <p class="why"></p>
+      <p class="ftags" hidden>${tags(x).filter(t=>!t.startsWith('e:')).slice(0,6).map(t=>`<span data-t="${t}">${lab(t)}</span>`).join('')}</p>
+      <div class="top-row" hidden><a class="play" href="#"><svg class="i"><use href="#i-play"/></svg>Play</a></div>
+    </div>
+    <div class="acts">
+      <button class="act more" data-act="more" aria-pressed="false" aria-label="More like ${x.t}"><svg class="i"><use href="#i-plus"/></svg><span>More<span class="long"> like this</span></span></button>
+      <button class="act ico not" data-act="not" aria-label="Not for me: ${x.t}" title="Not for me"><svg class="i"><use href="#i-not"/></svg><span>Not for me</span></button>
+      <button class="act ico seen" data-act="seen" aria-label="Seen ${x.t}" title="Seen it"><svg class="i"><use href="#i-eye"/></svg><span>Seen it</span></button>
+    </div>
+   </div>`;
+  el.querySelector('.acts').addEventListener('click',e=>{const b=e.target.closest('[data-act]'); if(b) react(x.id,b.dataset.act,el);});
+  els[x.id]=el; return el;
+}
+function render(opts={}){
+  const {list,w,steering}=rank();
+  const per = isMobile()?13:19;
+  if(!shown || opts.resetShown) shown=per;
+  const vis=list.slice(0,shown);
+  // FLIP: first
+  const first={}; for(const id in els){ if(els[id].isConnected) first[id]=els[id].getBoundingClientRect(); }
+  const visIds=new Set(vis.map(x=>x.id));
+  // remove
+  for(const id in els){ if(els[id].isConnected && !visIds.has(id)){ els[id].remove(); } }
+  vis.forEach((x,i)=>{
+    const el=cardEl(x);
+    const feat = i===0 && S.sort==='rank';
+    el.classList.toggle('feat',feat);
+    el.querySelector('.ov').hidden=!feat;
+    el.querySelector('.top-row').hidden=!feat;
+    const ft=el.querySelector('.ftags'); ft.hidden=!feat; if(feat) ft.querySelectorAll('span').forEach(sp=>sp.classList.toggle('hit',(w[sp.dataset.t]||0)>0));
+    el.querySelector('.tag-wild').hidden=!x._wild;
+    const wy=el.querySelector('.why'); wy.innerHTML=why(x,steering,w); wy.classList.toggle('wild',!!x._wild);
+    const bd=el.querySelector('.badge'); const d=opts.animate && prevRank[x.id]!=null ? prevRank[x.id]-i : 0;
+    if(feat && opts.animate && prevRank[x.id]!==0 && steering){ bd.innerHTML=`<svg class="i"><use href="#i-up"/></svg>New top match`; bd.className='badge on'; }
+    else if(d>=3){ bd.innerHTML=`<svg class="i"><use href="#i-up"/></svg>${d}`; bd.className='badge on'; }
+    else if(opts.animate && prevRank[x.id]==null && Object.keys(prevRank).length){ bd.innerHTML=`<svg class="i"><use href="#i-spark"/></svg>New`; bd.className='badge on'; }
+    else bd.className='badge';
+    if(wall.children[i]!==el) wall.insertBefore(el,wall.children[i]||null);
+  });
+  // FLIP: invert + play
+  if(opts.animate){
+    vis.forEach((x,i)=>{
+      const el=els[x.id]; const f=first[x.id]; const l=el.getBoundingClientRect();
+      if(f){ const dx=f.left-l.left, dy=f.top-l.top, sx=f.width/l.width;
+        if(Math.abs(dx)>1||Math.abs(dy)>1||Math.abs(sx-1)>.01) el.animate([{transform:`translate(${dx}px,${dy}px) scale(${sx},${f.height/l.height})`,transformOrigin:'top left'},{transform:'none',transformOrigin:'top left'}],{duration:620,easing:'cubic-bezier(.16,1,.3,1)',delay:Math.min(i*12,160)});
+      } else el.animate([{opacity:0,transform:'translateY(14px) scale(.97)'},{opacity:1,transform:'none'}],{duration:520,easing:'cubic-bezier(.16,1,.3,1)',delay:200+i*15});
+    });
+    clearTimeout(render._t); render._t=setTimeout(()=>document.querySelectorAll('.badge.on').forEach(b=>b.classList.remove('on')),3200);
+  }
+  prevRank={}; list.forEach((x,i)=>prevRank[x.id]=i);
+  $('#loadmore').hidden = shown>=list.length;
+  const tot = {movie:'1,240',tv:'610'}[S.media];
+  $('#status').innerHTML = steering
+    ? `<span><b>${vis.length}</b> of about ${tot} ${S.media==='tv'?'shows':'movies'}, re-ranked for you</span>`
+    : `<span><b>A wide spread to start.</b> One of everything, all well rated. React to steer.</span>`;
+  renderRail(w);
+  return list;
+}
+function renderRail(w){
+  const {lean,not}=learned(w);
+  const tone=S.tone, eff=S.effort;
+  const L=$('#learned');
+  const tok=(t,cls)=>`<span class="tok ${cls}">${lab(t)}<button aria-label="Forget ${lab(t)}" data-drop="${t}"><svg class="i"><use href="#i-x"/></svg></button></span>`;
+  if(!lean.length && !not.length){
+    L.innerHTML=`<p class="empty-learn"><strong>Nothing yet.</strong> Tap <b style="color:var(--lean)">More like this</b> on two or three titles that look good, or <b style="color:var(--not)">Not for me</b> on any that don’t. I’ll spell out what I pick up here, and you can cross off anything I get wrong.</p>`;
+  } else {
+    L.innerHTML = `<p class="sentence">${lean.length?`<span class="lbl">You’re leaning</span>${lean.map(t=>tok(t,'lean')).join('')}`:''}${not.length?`<br><span class="lbl">Not tonight</span>${not.map(t=>tok(t,'not')).join('')}`:''}</p>`;
+  }
+  const n=S.reactions.filter(r=>r.type!=='seen').length+S.moods.length + (tone?1:0)+(eff?1:0);
+  const pct=Math.min(100,n*20);
+  $('#strength').style.setProperty('--s',pct+'%');
+  $('#strengthLbl').textContent = n===0?'Not steering yet': n<3?'Getting the idea': n<5?'Good sense of it':'Strong signal';
+  // seeds
+  const seeds=S.reactions.filter(r=>r.type!=='seen');
+  const sd=$('#seeds');
+  sd.innerHTML = seeds.map(r=>{const x=BY[r.id]; return `<div class="seed ${r.type==='not'?'neg':''}"><span class="mini">${posterHTML(x)}</span><span class="st">${x.t}<small>${r.type==='more'?'More like this':'Not for me'}</small></span><button class="x" data-unreact="${x.id}" aria-label="Remove ${x.t}"><svg class="i"><use href="#i-x"/></svg></button></div>`}).join('')
+    + S.moods.map(id=>{const m=MOODS.find(m=>m.id===id);return `<div class="seed mood-seed"><span class="mini"><svg class="i"><use href="#i-spark"/></svg></span><span class="st">${m.label}<small>Mood shortcut</small></span><button class="x" data-unmood="${id}" aria-label="Remove ${m.label}"><svg class="i"><use href="#i-x"/></svg></button></div>`}).join('');
+  $('#seedSec').hidden = !sd.innerHTML;
+  // sliders
+  const word=(v,lo,hi)=> v===0?'Either': (Math.abs(v)<45?'A little ':'')+(v<0?lo:hi);
+  $('#tone').value=tone; $('#effort').value=eff;
+  const to=$('#toneOut'), eo=$('#effortOut');
+  to.textContent=word(tone,'lighter','darker'); to.classList.toggle('set',!!tone);
+  eo.textContent=word(eff,'easier','more challenging'); eo.classList.toggle('set',!!eff);
+  if(tone && Math.abs(tone)>=45) to.textContent = tone<0?'Light':'Dark';
+  if(eff && Math.abs(eff)>=45) eo.textContent = eff<0?'Comfort watch':'Challenging';
+  // moods
+  $('#moods').innerHTML = MOODS.map(m=>`<button class="mood" data-mood="${m.id}" aria-pressed="${S.moods.includes(m.id)}">${m.label}</button>`).join('');
+  // seen
+  const seen=S.reactions.filter(r=>r.type==='seen').length;
+  $('#seenRow').innerHTML = seen ? `<span>${seen} marked seen, hidden from the wall</span><button class="linkbtn" id="seenToggle">${S.showSeen?'Hide them':'Show them'}</button>` : '';
+  $('#reset').disabled = !(S.reactions.length||S.moods.length||tone||eff||S.dropped.length);
+  // mobile bar
+  $('#tbSmall').textContent = n? 'You’re leaning' : 'Your taste';
+  $('#tbLine').innerHTML = n ? (lean.length? `<span class="y">${lean.slice(0,3).map(lab).join(', ')}</span>`:'') + (not.length? ` · <span class="n">no ${not.slice(0,2).map(lab).join(', ')}</span>`:'') || 'Nudged by mood' : 'Tap <b>More</b> on anything that looks good';
+  // lang
+  $('#langLbl').textContent = isMobile()? 'EN'+(S.langs.length>1?' +'+(S.langs.length-1):'') : S.langs.map(l=>LANGS.find(x=>x[0]===l)[1]).join(', ');
+  $('#langList').innerHTML = LANGS.map(([c,n,has])=>`<label><input type="checkbox" value="${c}" ${S.langs.includes(c)?'checked':''} ${c==='en'?'':''}>${n}<span class="n">${c==='en'?'default':has?'':'none in this mockup'}</span></label>`).join('');
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.media===S.media));
+  $('#sort').value=S.sort;
+}
+
+/* ---------------- ACTIONS ---------------- */
+let toastT;
+function toast(msg,undo=true){
+  $('#toastMsg').innerHTML=msg; $('#toastUndo').hidden=!undo;
+  $('#toast').classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>$('#toast').classList.remove('on'),5200);
+}
+function commit(msg,opts={}){
+  save();
+  const before={...prevRank};
+  const list=render({animate:true});
+  if(msg){
+    let up=0; list.slice(0,shown).forEach((x,i)=>{ if(before[x.id]==null||before[x.id]-i>=3) up++; });
+    toast(msg.replace('{up}', up? `${up} title${up>1?'s':''} moved up` : 'Wall re-ranked'), opts.undo!==false);
+  }
+}
+function push(){ history.push(snapshot()); if(history.length>30) history.shift(); }
+function react(id,type,el){
+  push();
+  S.reactions=S.reactions.filter(r=>r.id!==id);
+  S.reactions.push({id,type});
+  const x=BY[id];
+  if(el){ el.classList.add('leaving'); el.animate([{opacity:1,transform:'none'},{opacity:0,transform:type==='not'?'translateY(10px) scale(.94) rotate(-1.5deg)':'scale(.92)'}],{duration:260,easing:'ease-in',fill:'forwards'}).onfinish=()=>{ el.classList.remove('leaving'); el.getAnimations().forEach(a=>a.cancel()); commitAfter(); }; }
+  else commitAfter();
+  function commitAfter(){
+    const msgs={more:`<b style="--z:${x.t.length>24?.62:x.t.length>15?.78:x.t.length>9?.9:1}">${x.t}</b> is steering now · {up}`,not:`Less like <b style="--z:${x.t.length>24?.62:x.t.length>15?.78:x.t.length>9?.9:1}">${x.t}</b> · {up}`,seen:`<b style="--z:${x.t.length>24?.62:x.t.length>15?.78:x.t.length>9?.9:1}">${x.t}</b> marked seen and hidden`};
+    commit(msgs[type]);
+    $('#status').insertAdjacentHTML('beforeend','');
+  }
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-drop],[data-unreact],[data-unmood],[data-mood],[data-media],#seenToggle');
+  if(!t) return;
+  push();
+  if(t.dataset.drop){ S.dropped.push(t.dataset.drop); commit(`Forgot “${lab(t.dataset.drop)}” · {up}`); }
+  else if(t.dataset.unreact){ const x=BY[t.dataset.unreact]; S.reactions=S.reactions.filter(r=>r.id!==x.id); commit(`Stopped steering from <b style="--z:${x.t.length>24?.62:x.t.length>15?.78:x.t.length>9?.9:1}">${x.t}</b> · {up}`); }
+  else if(t.dataset.unmood){ S.moods=S.moods.filter(m=>m!==t.dataset.unmood); commit('Mood removed · {up}'); }
+  else if(t.dataset.mood){ const id=t.dataset.mood; S.moods=S.moods.includes(id)?S.moods.filter(m=>m!==id):[...S.moods,id]; commit(S.moods.includes(id)?`Mood: <b>${MOODS.find(m=>m.id===id).label}</b> · {up}`:'Mood removed · {up}'); }
+  else if(t.dataset.media){ if(S.media===t.dataset.media){history.pop();return;} S.media=t.dataset.media; shown=0; save(); render({animate:false,resetShown:true}); }
+  else if(t.id==='seenToggle'){ S.showSeen=!S.showSeen; commit(null); }
+});
+$('#toastUndo').onclick=()=>{ const s=history.pop(); if(!s) return; S=JSON.parse(s); save(); render({animate:true}); toast('Undone',false); };
+$('#reset').onclick=()=>{ push(); S=Object.assign(fresh(),{media:S.media,langs:S.langs}); shown=0; save(); sheet(false); render({animate:true,resetShown:true}); toast('Started over. Back to a wide spread.'); };
+$('#loadmore').onclick=()=>{ shown+=isMobile()?12:16; render({animate:false}); };
+$('#sort').onchange=e=>{ push(); S.sort=e.target.value; commit(null); };
+let slT;
+for(const id of ['tone','effort']){
+  const inp=$('#'+id);
+  inp.addEventListener('input',e=>{ let v=+e.target.value; if(Math.abs(v)<8) v=0; S[id]=v; renderRail(weights()); clearTimeout(slT); slT=setTimeout(()=>{ save(); render({animate:true}); },160); });
+  inp.addEventListener('pointerdown',()=>push(),{passive:true});
+  inp.addEventListener('dblclick',()=>{S[id]=0;commit(null);});
+}
+// language popover
+const lb=$('#langBtn'), lp=$('#langPop');
+lb.onclick=()=>{ const o=!lp.classList.contains('open'); lp.classList.toggle('open',o); lb.setAttribute('aria-expanded',o); lp.style.setProperty('--pop-left',lb.offsetLeft+'px'); };
+lp.addEventListener('change',e=>{ const c=e.target.value; push(); if(e.target.checked) S.langs=[...new Set([...S.langs,c])]; else S.langs=S.langs.filter(l=>l!==c); if(!S.langs.length) S.langs=['en']; commit(e.target.checked?`Added ${LANGS.find(l=>l[0]===c)[1]} · {up}`:null); });
+document.addEventListener('click',e=>{ if(!e.target.closest('#langPop,#langBtn')){ lp.classList.remove('open'); lb.setAttribute('aria-expanded','false'); } });
+// mobile sheet
+const rail=$('#rail'), scrim=$('#scrim'), tb=$('#tastebar');
+const sheet=o=>{ rail.classList.toggle('open',o); scrim.classList.toggle('on',o); tb.setAttribute('aria-expanded',o); };
+tb.onclick=()=>sheet(true); scrim.onclick=()=>sheet(false); $('#sheetClose').onclick=()=>sheet(false);
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ sheet(false); lp.classList.remove('open'); } });
+const mm=matchMedia('(max-width:1023px)');
+const where=()=>{ document.querySelector('.where-d').hidden=mm.matches; document.querySelector('.where-m').hidden=!mm.matches; };
+mm.addEventListener('change',()=>{where(); shown=0; render({resetShown:true});}); where();
+render();
+</script>
+</body>
+</html>
