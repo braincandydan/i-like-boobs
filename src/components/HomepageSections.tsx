@@ -4,6 +4,7 @@ import { fetchFromTMDB, tmdbEndpoints, discoverWithFilters } from '../lib/tmdb';
 import { createUrl } from '../lib/utils';
 import MediaCard from './MediaCard';
 import { BrowseBar, BrowseResults } from './BrowseBar';
+import { type BrowseVocabulary, EMPTY_VOCABULARY } from '../data/browseVocabulary';
 import { type BrowseState, DEFAULT_BROWSE_STATE, isFiltered, loadBrowseState, saveBrowseState } from '../lib/browseState';
 import { CURATED_SECTIONS, loadCuratedSection } from '../data/curatedSections';
 
@@ -147,7 +148,7 @@ function CarouselSection({ section }: { section: Section }) {
   );
 }
 
-export default function HomepageSections() {
+export default function HomepageSections({ vocabulary = EMPTY_VOCABULARY }: { vocabulary?: BrowseVocabulary }) {
   const [sections, setSections] = useState<Section[]>([]);
   const [loading, setLoading] = useState(true);
   const [heroMovie, setHeroMovie] = useState<any>(null);
@@ -433,7 +434,7 @@ export default function HomepageSections() {
       const trendingResults = getResults(trendingData, 'Trending');
       const popularTvResults = getResults(popularTvData, 'Popular TV');
 
-      const defaultSections: Section[] = [
+      const defaultSections: Section[] = ([
         {
           id: 'trending',
           title: 'Trending Now',
@@ -451,7 +452,7 @@ export default function HomepageSections() {
           section_type: 'builtin',
         },
         ...(curatedRows.status === 'fulfilled' ? curatedRows.value : []),
-      ].filter(section => section.movies.length > 0);
+      ] satisfies Section[]).filter(section => section.movies.length > 0);
       
       console.log('Sections with content:', defaultSections.length);
       
@@ -612,14 +613,20 @@ export default function HomepageSections() {
 
       <BrowseBar
         state={browse}
+        vocabulary={vocabulary}
         onChange={updateBrowse}
-        onClear={() => updateBrowse(DEFAULT_BROWSE_STATE)}
+        onClear={() => updateBrowse({ ...DEFAULT_BROWSE_STATE, sort: browse.sort })}
         filtered={filtered}
         resumed={resumed}
       />
 
       {filtered ? (
-        <BrowseResults state={browse} onClear={() => updateBrowse(DEFAULT_BROWSE_STATE)} />
+        <BrowseResults
+          state={browse}
+          vocabulary={vocabulary}
+          onSortChange={(sort) => updateBrowse({ ...browse, sort })}
+          onClear={() => updateBrowse({ ...DEFAULT_BROWSE_STATE, sort: browse.sort })}
+        />
       ) : (
         /* Content Sections */
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">

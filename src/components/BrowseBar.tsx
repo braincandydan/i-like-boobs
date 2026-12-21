@@ -1,19 +1,34 @@
 import { useEffect, useRef, useState } from 'react';
-import { discoverWithFilters } from '../lib/tmdb';
 import {
   type BrowseState,
   type Preset,
+  type SortMode,
+  SORT_OPTIONS,
   qualityPresets,
   famePresets,
   eraPresets,
   lengthPresets,
-  toDiscoverParams,
+  exclusionsFor,
 } from '../lib/browseState';
+import { BrowseFeed } from '../lib/browseRanking';
+import { type BrowseVocabulary, THEMES, VIBES } from '../data/browseVocabulary';
 import MediaCard from './MediaCard';
 
 const chipBase = 'px-3 py-1.5 rounded-full text-sm border transition-colors whitespace-nowrap';
 const chipOn = 'bg-netflix-red border-netflix-red text-white';
 const chipOff = 'bg-transparent border-gray-600 text-gray-300 hover:border-gray-300 hover:text-white';
+const chipExcluded = 'bg-gray-800 border-gray-500 text-gray-300 line-through decoration-netflix-red decoration-2';
+
+const VISIBLE_THEMES = 14;
+
+function SectionLabel({ children, hint }: { children: string; hint?: string }) {
+  return (
+    <p className="text-gray-300 text-sm font-semibold mb-2">
+      {children}
+      {hint && <span className="text-gray-500 font-normal ml-2">{hint}</span>}
+    </p>
+  );
+}
 
 function PresetGroup({
   label,
@@ -48,24 +63,36 @@ function PresetGroup({
   );
 }
 
+const toggle = (list: string[], id: string) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
+
 export function BrowseBar({
   state,
+  vocabulary,
   onChange,
   onClear,
   filtered,
   resumed,
 }: {
   state: BrowseState;
+  vocabulary: BrowseVocabulary;
   onChange: (next: BrowseState) => void;
   onClear: () => void;
   filtered: boolean;
   resumed: boolean;
 }) {
+  const [showAllThemes, setShowAllThemes] = useState(false);
   const set = (patch: Partial<BrowseState>) => onChange({ ...state, ...patch });
+
+  const themes = THEMES.filter((t) => vocabulary.themes.includes(t.id));
+  // Always show selected themes, even if they're past the fold
+  const visibleThemes = showAllThemes
+    ? themes
+    : themes.filter((t, i) => i < VISIBLE_THEMES || state.themes.includes(t.id));
+  const exclusions = exclusionsFor(state.mediaType);
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
-      <div className="bg-netflix-black/80 border border-gray-800 rounded-xl p-4 md:p-5 space-y-3">
+      <div className="bg-netflix-black/80 border border-gray-800 rounded-xl p-4 md:p-5 space-y-5">
         <div className="flex flex-wrap items-center gap-3">
           <div className="inline-flex rounded-full bg-gray-800 p-1" role="group" aria-label="Movies or TV">
             {(['movie', 'tv'] as const).map((type) => (
@@ -74,8 +101,12 @@ export function BrowseBar({
                 className={`px-4 py-1.5 rounded-full text-sm font-semibold transition-colors ${
                   state.mediaType === type ? 'bg-white text-black' : 'text-gray-300 hover:text-white'
                 }`}
-                // Length options differ between movies and TV, so reset that one filter
-                onClick={() => type !== state.mediaType && set({ mediaType: type, length: '' })}
+                // Length and some exclusions differ between movies and TV, so drop the ones that don't carry over
+                onClick={() => type !== state.mediaType && set({
+                  mediaType: type,
+                  length: '',
+                  exclude: state.exclude.filter((id) => exclusionsFor(type).some((e) => e.id === id)),
+                })}
               >
                 {type === 'movie' ? 'Movies' : 'TV Shows'}
               </button>
@@ -101,55 +132,143 @@ export function BrowseBar({
         </div>
 
         {resumed && filtered && (
-          <p className="text-sm text-gray-400">
+          <p className="text-sm text-gray-400 -mt-2">
             <i className="fas fa-history mr-1.5"></i>
             Picking up where you left off.
           </p>
         )}
 
-        <div className="grid gap-3 lg:grid-cols-2">
-          <PresetGroup label="Quality" presets={qualityPresets()} value={state.quality} onSelect={(quality) => set({ quality })} />
-          <PresetGroup label="How known" presets={famePresets()} value={state.fame} onSelect={(fame) => set({ fame })} />
-          <PresetGroup label="Era" presets={eraPresets()} value={state.era} onSelect={(era) => set({ era })} />
-          <PresetGroup
-            label="Length"
-            presets={lengthPresets(state.mediaType)}
-            value={state.length}
-            onSelect={(length) => set({ length })}
-          />
+        <div>
+          <SectionLabel>What are you in the mood for?</SectionLabel>
+          <div className="flex gap-3 overflow-x-auto pb-2 -mb-2">
+            {VIBES.map((vibe) => {
+              const active = state.vibe === vibe.id;
+              return (
+                <button
+                  key={vibe.id}
+                  onClick={() => set({ vibe: active ? '' : vibe.id })}
+                  aria-pressed={active}
+                  className={`shrink-0 w-28 h-24 rounded-xl border flex flex-col items-center justify-center gap-1.5 px-2 text-center transition-colors ${
+                    active
+                      ? 'bg-netflix-red/20 border-netflix-red text-white'
+                      : 'bg-gray-900 border-gray-700 text-gray-300 hover:border-gray-400 hover:text-white'
+                  }`}
+                >
+                  <span className="text-2xl" aria-hidden="true">{vibe.emoji}</span>
+                  <span className="text-xs font-semibold leading-tight">{vibe.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {themes.length > 0 && (
+          <div>
+            <SectionLabel hint="pick any">It's about…</SectionLabel>
+            <div className="flex flex-wrap gap-2">
+              {visibleThemes.map((theme) => (
+                <button
+                  key={theme.id}
+                  aria-pressed={state.themes.includes(theme.id)}
+                  className={`${chipBase} ${state.themes.includes(theme.id) ? chipOn : chipOff}`}
+                  onClick={() => set({ themes: toggle(state.themes, theme.id) })}
+                >
+                  {theme.label}
+                </button>
+              ))}
+              {themes.length > VISIBLE_THEMES && (
+                <button
+                  className="px-3 py-1.5 text-sm text-gray-400 hover:text-white"
+                  onClick={() => setShowAllThemes(!showAllThemes)}
+                >
+                  {showAllThemes ? 'Fewer' : `+${themes.length - VISIBLE_THEMES} more`}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        <div>
+          <SectionLabel hint="leave these out">Not tonight</SectionLabel>
+          <div className="flex flex-wrap gap-2">
+            {exclusions.map((exclusion) => {
+              const active = state.exclude.includes(exclusion.id);
+              return (
+                <button
+                  key={exclusion.id}
+                  aria-pressed={active}
+                  className={`${chipBase} ${active ? chipExcluded : chipOff}`}
+                  onClick={() => set({ exclude: toggle(state.exclude, exclusion.id) })}
+                >
+                  {active && <i className="fas fa-ban mr-1.5 text-netflix-red no-underline"></i>}
+                  {exclusion.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div>
+          <SectionLabel>Fine-tune</SectionLabel>
+          <div className="grid gap-3 lg:grid-cols-2">
+            <PresetGroup label="Quality" presets={qualityPresets()} value={state.quality} onSelect={(quality) => set({ quality })} />
+            <PresetGroup label="How known" presets={famePresets()} value={state.fame} onSelect={(fame) => set({ fame })} />
+            <PresetGroup label="Era" presets={eraPresets()} value={state.era} onSelect={(era) => set({ era })} />
+            <PresetGroup
+              label="Length"
+              presets={lengthPresets(state.mediaType)}
+              value={state.length}
+              onSelect={(length) => set({ length })}
+            />
+          </div>
         </div>
       </div>
     </section>
   );
 }
 
-const MAX_TMDB_PAGE = 500;
+const MIN_BATCH = 8; // keep fetching if junk removal leaves a batch nearly empty
+const MAX_REFILLS = 3;
 
-export function BrowseResults({ state, onClear }: { state: BrowseState; onClear: () => void }) {
+export function BrowseResults({
+  state,
+  vocabulary,
+  onSortChange,
+  onClear,
+}: {
+  state: BrowseState;
+  vocabulary: BrowseVocabulary;
+  onSortChange: (sort: SortMode) => void;
+  onClear: () => void;
+}) {
   const [results, setResults] = useState<any[]>([]);
-  const [page, setPage] = useState(0);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalResults, setTotalResults] = useState(0);
+  const [total, setTotal] = useState<{ count: number; approximate: boolean } | null>(null);
+  const [done, setDone] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
+  const feedRef = useRef<BrowseFeed | null>(null);
   const requestId = useRef(0);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
-  const loadPage = async (nextPage: number, reset: boolean) => {
-    const id = ++requestId.current;
+  const loadMore = async () => {
+    const feed = feedRef.current;
+    if (!feed) return;
+    const id = requestId.current;
     setLoading(true);
     setError(false);
     try {
-      const data = await discoverWithFilters(state.mediaType, toDiscoverParams(state), nextPage);
-      if (id !== requestId.current) return; // a newer filter change superseded this request
-      setResults((prev) => {
-        const base = reset ? [] : prev;
-        const seen = new Set(base.map((r) => r.id));
-        return [...base, ...data.results.filter((r) => !seen.has(r.id))];
-      });
-      setPage(nextPage);
-      setTotalPages(Math.min(data.total_pages, MAX_TMDB_PAGE));
-      setTotalResults(data.total_results);
+      let items: any[] = [];
+      let batch;
+      let attempts = 0;
+      do {
+        batch = await feed.next();
+        if (id !== requestId.current) return; // filters changed while loading
+        items = [...items, ...batch.items];
+        attempts++;
+      } while (items.length < MIN_BATCH && !batch.done && attempts < MAX_REFILLS);
+      setResults((prev) => [...prev, ...items]);
+      setTotal({ count: batch.total, approximate: batch.approximate });
+      setDone(batch.done);
     } catch {
       if (id === requestId.current) setError(true);
     } finally {
@@ -157,55 +276,71 @@ export function BrowseResults({ state, onClear }: { state: BrowseState; onClear:
     }
   };
 
-  // Restart from page 1 whenever the filters change
+  // Start a fresh feed whenever the filters or sort change
   useEffect(() => {
+    requestId.current++;
+    feedRef.current = new BrowseFeed(state, vocabulary);
     setResults([]);
-    setPage(0);
-    loadPage(1, true);
+    setTotal(null);
+    setDone(false);
+    loadMore();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [JSON.stringify(state)]);
 
-  // Infinite scroll: load the next page when the sentinel comes into view
+  // Infinite scroll: load the next batch when the sentinel comes into view
   useEffect(() => {
     const sentinel = sentinelRef.current;
     if (!sentinel) return;
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting && !loading && !error && page > 0 && page < totalPages) {
-          loadPage(page + 1, false);
-        }
+        if (entries[0].isIntersecting && !loading && !error && !done && results.length > 0) loadMore();
       },
       { rootMargin: '600px' }
     );
     observer.observe(sentinel);
     return () => observer.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, totalPages, loading, error]);
+  }, [results.length, loading, error, done]);
 
   const noun = state.mediaType === 'movie' ? 'movies' : 'TV shows';
+  const empty = !loading && !error && total !== null && results.length === 0;
 
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <div className="flex items-baseline justify-between mb-6">
-        <h2 className="text-2xl md:text-3xl font-bold text-white">All matches</h2>
-        {page > 0 && (
-          <span className="text-gray-400 text-sm">
-            {totalResults.toLocaleString()} {noun}
-          </span>
-        )}
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div className="flex items-baseline gap-3">
+          <h2 className="text-2xl md:text-3xl font-bold text-white">All matches</h2>
+          {total !== null && total.count > 0 && (
+            <span className="text-gray-400 text-sm">
+              {total.approximate ? '~' : ''}{total.count.toLocaleString()} {noun}
+            </span>
+          )}
+        </div>
+        <label className="flex items-center gap-2 text-sm text-gray-400">
+          Sort
+          <select
+            value={state.sort}
+            onChange={(e) => onSortChange(e.target.value as SortMode)}
+            className="bg-gray-900 border border-gray-700 text-white rounded-lg px-3 py-1.5 focus:outline-none focus:border-gray-400"
+          >
+            {SORT_OPTIONS.map((o) => (
+              <option key={o.id} value={o.id}>{o.label}</option>
+            ))}
+          </select>
+        </label>
       </div>
 
-      {page > 0 && results.length === 0 && !loading ? (
+      {empty ? (
         <div className="text-center py-16">
           <i className="fas fa-filter text-5xl text-gray-600 mb-4"></i>
           <p className="text-white text-lg font-semibold mb-2">No {noun} match all of these filters</p>
-          <p className="text-gray-400 mb-6">Try setting one of them back to "Any".</p>
+          <p className="text-gray-400 mb-6">Try removing a theme or an exclusion, or setting a fine-tune option back to "Any".</p>
           <button onClick={onClear} className="btn-secondary">Clear all</button>
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
           {results.map((item) => (
-            <MediaCard key={item.id} movie={item} mediaType={state.mediaType} />
+            <MediaCard key={item.id} movie={item} mediaType={state.mediaType} detailed />
           ))}
           {loading &&
             Array.from({ length: 12 }).map((_, i) => (
@@ -217,7 +352,7 @@ export function BrowseResults({ state, onClear }: { state: BrowseState; onClear:
       {error && (
         <div className="text-center py-8">
           <p className="text-gray-400 mb-4">Couldn't load results.</p>
-          <button onClick={() => loadPage(page + 1, page === 0)} className="btn-secondary">Try again</button>
+          <button onClick={loadMore} className="btn-secondary">Try again</button>
         </div>
       )}
 

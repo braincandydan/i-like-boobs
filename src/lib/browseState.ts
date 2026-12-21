@@ -1,5 +1,7 @@
 // Homepage browse filters: presets, TMDB param mapping and localStorage persistence.
 
+import { type BrowseVocabulary, EXCLUSIONS, THEMES, VIBES, keywordIds } from '../data/browseVocabulary';
+
 export type MediaType = 'movie' | 'tv';
 
 export interface BrowseState {
@@ -9,7 +11,21 @@ export interface BrowseState {
   fame: string;
   era: string;
   length: string;
+  vibe: string;
+  themes: string[];
+  exclude: string[];
+  sort: SortMode;
 }
+
+export type SortMode = 'best' | 'hidden' | 'newest' | 'popular' | 'shuffle';
+
+export const SORT_OPTIONS: { id: SortMode; label: string }[] = [
+  { id: 'best', label: 'Best match' },
+  { id: 'hidden', label: 'Hidden gems first' },
+  { id: 'newest', label: 'Newest' },
+  { id: 'popular', label: 'Most popular' },
+  { id: 'shuffle', label: 'Shuffle' },
+];
 
 export interface Preset {
   id: string;
@@ -24,6 +40,10 @@ export const DEFAULT_BROWSE_STATE: BrowseState = {
   fame: '',
   era: '',
   length: '',
+  vibe: '',
+  themes: [],
+  exclude: [],
+  sort: 'best',
 };
 
 // Minimum vote counts keep a handful of votes from producing misleading averages
@@ -74,16 +94,51 @@ export const famePresets = (): Preset[] => toPresets(FAME);
 export const eraPresets = (): Preset[] => toPresets(eraRanges());
 export const lengthPresets = (mediaType: MediaType): Preset[] => toPresets(LENGTH[mediaType]);
 
-/** True when anything differs from the defaults, i.e. the homepage should switch to browse mode. */
+/** True when any filter differs from the defaults, i.e. the homepage should switch to browse mode. Sort alone doesn't count. */
 export function isFiltered(state: BrowseState): boolean {
-  return (Object.keys(DEFAULT_BROWSE_STATE) as (keyof BrowseState)[])
-    .some((key) => state[key] !== DEFAULT_BROWSE_STATE[key]);
+  return state.mediaType !== DEFAULT_BROWSE_STATE.mediaType
+    || state.englishOnly !== DEFAULT_BROWSE_STATE.englishOnly
+    || !!(state.quality || state.fame || state.era || state.length || state.vibe)
+    || state.themes.length > 0
+    || state.exclude.length > 0;
 }
 
-/** Convert the browse state to TMDB /discover params. */
-export function toDiscoverParams(state: BrowseState): Record<string, any> {
-  const params: Record<string, any> = { sort_by: 'popularity.desc' };
+/** Exclusions that apply to the current media type (e.g. "Reality & talk" is TV-only). */
+export function exclusionsFor(mediaType: MediaType) {
+  return EXCLUSIONS.filter((e) => e[mediaType]);
+}
+
+/**
+ * Convert the browse state to TMDB /discover params (without sort_by; ranking decides that).
+ * `themeOverride` restricts the theme keywords to a single theme, used to query each theme separately.
+ * `useVibeKeywords` is false when a vibe's keyword tags turned out too thin and we fall back to its genres.
+ */
+export function toDiscoverParams(
+  state: BrowseState,
+  vocab: BrowseVocabulary,
+  { themeOverride, useVibeKeywords = true }: { themeOverride?: string; useVibeKeywords?: boolean } = {}
+): Record<string, any> {
+  const params: Record<string, any> = {};
   const isMovie = state.mediaType === 'movie';
+
+  const vibe = VIBES.find((v) => v.id === state.vibe)?.[state.mediaType];
+  if (vibe?.genres?.length) params.with_genres = vibe.genres.join('|');
+  if (vibe?.runtimeGte) params['with_runtime.gte'] = vibe.runtimeGte;
+
+  // Themes and vibe tags both live in with_keywords; TMDB can't mix AND/OR groups in one
+  // param, so chosen themes take priority and the vibe then narrows by genre only.
+  const themeIds = themeOverride ? [themeOverride] : state.themes;
+  const themeKeywords = THEMES.filter((t) => themeIds.includes(t.id)).flatMap((t) => t.keywords);
+  const withKeywords = themeKeywords.length
+    ? keywordIds(vocab, themeKeywords)
+    : useVibeKeywords ? keywordIds(vocab, vibe?.keywords) : [];
+  if (withKeywords.length) params.with_keywords = withKeywords.join('|');
+
+  const excluded = exclusionsFor(state.mediaType).filter((e) => state.exclude.includes(e.id)).map((e) => e[state.mediaType]!);
+  const withoutGenres = [...(vibe?.withoutGenres || []), ...excluded.flatMap((e) => e.genres || [])];
+  if (withoutGenres.length) params.without_genres = Array.from(new Set(withoutGenres)).join(',');
+  const withoutKeywords = keywordIds(vocab, excluded.flatMap((e) => e.keywords || []));
+  if (withoutKeywords.length) params.without_keywords = withoutKeywords.join(',');
 
   if (state.englishOnly) params.with_original_language = 'en';
 
@@ -114,7 +169,7 @@ export function toDiscoverParams(state: BrowseState): Record<string, any> {
 
   const length = LENGTH[state.mediaType][state.length];
   if (length) {
-    if (length.gte) params['with_runtime.gte'] = length.gte;
+    if (length.gte) params['with_runtime.gte'] = Math.max(length.gte, params['with_runtime.gte'] || 0);
     if (length.lte) params['with_runtime.lte'] = length.lte;
   }
 
@@ -122,6 +177,15 @@ export function toDiscoverParams(state: BrowseState): Record<string, any> {
 }
 
 const STORAGE_KEY = 'notflix.browse.v1';
+
+/** Genre IDs this state excludes, so results can be double-checked client-side. */
+export function excludedGenreIds(state: BrowseState): number[] {
+  const vibe = VIBES.find((v) => v.id === state.vibe)?.[state.mediaType];
+  return [
+    ...(vibe?.withoutGenres || []),
+    ...exclusionsFor(state.mediaType).filter((e) => state.exclude.includes(e.id)).flatMap((e) => e[state.mediaType]!.genres || []),
+  ];
+}
 
 /** Load saved filters, dropping anything that no longer matches a known preset. */
 export function loadBrowseState(): BrowseState {
@@ -140,6 +204,10 @@ export function loadBrowseState(): BrowseState {
       fame: pick(saved.fame, FAME),
       era: pick(saved.era, eraRanges()),
       length: pick(saved.length, LENGTH[mediaType]),
+      vibe: VIBES.some((v) => v.id === saved.vibe) ? saved.vibe : '',
+      themes: Array.isArray(saved.themes) ? saved.themes.filter((id: unknown) => THEMES.some((t) => t.id === id)) : [],
+      exclude: Array.isArray(saved.exclude) ? saved.exclude.filter((id: unknown) => exclusionsFor(mediaType).some((e) => e.id === id)) : [],
+      sort: SORT_OPTIONS.some((o) => o.id === saved.sort) ? saved.sort : 'best',
     };
   } catch {
     return { ...DEFAULT_BROWSE_STATE };
@@ -148,7 +216,7 @@ export function loadBrowseState(): BrowseState {
 
 export function saveBrowseState(state: BrowseState): void {
   try {
-    if (isFiltered(state)) localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if (isFiltered(state) || state.sort !== DEFAULT_BROWSE_STATE.sort) localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     else localStorage.removeItem(STORAGE_KEY);
   } catch {
     // Storage unavailable (private mode etc.) - filters just won't be remembered
