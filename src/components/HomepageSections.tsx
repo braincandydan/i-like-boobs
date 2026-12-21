@@ -3,6 +3,7 @@ import { supabase, isSupabaseConfigured, type HomepageSection, type CustomSectio
 import { fetchFromTMDB, tmdbEndpoints, getImageUrl, discoverWithFilters } from '../lib/tmdb';
 import { createUrl } from '../lib/utils';
 import WatchlistButton from './WatchlistButton';
+import { CURATED_SECTIONS, loadCuratedSection } from '../data/curatedSections';
 
 interface Section {
   id: string;
@@ -12,9 +13,10 @@ interface Section {
   section_key: string;
   section_type: 'builtin' | 'custom';
   section_id?: string; // The homepage_sections table ID for fetching filters
+  curated?: boolean; // Built-in curated row (not in the database, so no "Search all" target)
 }
 
-// Streaming platforms surfaced as "Popular on X" rows (mirrors src/pages/index.astro)
+// Streaming platforms, loadable as "Popular on X" rows when an admin configures them in homepage_sections
 const STREAMING_PLATFORMS = [
   { id: 'netflix', providerId: '8', title: 'Popular on Netflix' },
   { id: 'hulu', providerId: '15', title: 'Popular on Hulu' },
@@ -34,6 +36,19 @@ async function loadStreamingMovies(providerId: string): Promise<any[]> {
     console.error(`Error loading streaming provider ${providerId}:`, error);
     return [];
   }
+}
+
+async function loadCuratedRows(): Promise<Section[]> {
+  const results = await Promise.all(CURATED_SECTIONS.map((section) => loadCuratedSection(section)));
+  return CURATED_SECTIONS.map((section, index): Section => ({
+    id: section.id,
+    title: section.title,
+    movies: results[index],
+    mediaType: section.mediaType,
+    section_key: section.id,
+    section_type: 'builtin',
+    curated: true,
+  })).filter((section) => section.movies.length > 0);
 }
 
 // Separate component for carousel section to avoid hooks in map
@@ -159,7 +174,8 @@ function CarouselSection({ section }: { section: Section }) {
             );
           })}
           
-          {/* Search All Button */}
+          {/* Search All Button (curated rows have no database entry for the search page to load) */}
+          {!section.curated && (
           <a
             href={createUrl(`/search?sectionId=${section.section_id || section.id}`)}
             className="search-all-card group"
@@ -172,6 +188,7 @@ function CarouselSection({ section }: { section: Section }) {
               {section.title}
             </p>
           </a>
+          )}
         </div>
       </div>
     </section>
@@ -339,22 +356,11 @@ export default function HomepageSections() {
         }
       }
 
-      // Keep the "Popular on X" rows visible even if they are not configured in the database
-      for (const platform of STREAMING_PLATFORMS) {
-        const key = `streaming-${platform.id}`;
-        if (homepageSections.some((s: any) => s.section_key === key)) continue;
-        const movies = await loadStreamingMovies(platform.providerId);
-        if (movies.length > 0) {
-          loadedSections.push({
-            id: key,
-            title: platform.title,
-            movies,
-            mediaType: 'movie',
-            section_key: key,
-            section_type: 'builtin',
-          });
-        }
-      }
+      // Always show the curated rows, after whatever the admin has configured
+      const curatedRows = await loadCuratedRows();
+      loadedSections.push(...curatedRows.filter(
+        (row) => !homepageSections.some((s: any) => s.section_key === row.section_key)
+      ));
 
       setSections(loadedSections);
 
@@ -426,13 +432,10 @@ export default function HomepageSections() {
       console.log('Loading default sections from TMDB...');
       console.log('TMDB API Key configured:', !!import.meta.env.PUBLIC_TMDB_API_KEY);
       
-      const [trendingData, popularMoviesData, topRatedData, popularTvData, upcomingData, ...streamingResults] = await Promise.allSettled([
+      const [trendingData, popularTvData, curatedRows] = await Promise.allSettled([
         fetchFromTMDB(tmdbEndpoints.trending),
-        fetchFromTMDB(tmdbEndpoints.popularMovies),
-        fetchFromTMDB(tmdbEndpoints.topRatedMovies),
         fetchFromTMDB(tmdbEndpoints.popularTv),
-        fetchFromTMDB(tmdbEndpoints.upcomingMovies),
-        ...STREAMING_PLATFORMS.map((platform) => loadStreamingMovies(platform.providerId)),
+        loadCuratedRows(),
       ]);
       
       // Extract results from Promise.allSettled
@@ -447,10 +450,7 @@ export default function HomepageSections() {
       };
       
       const trendingResults = getResults(trendingData, 'Trending');
-      const popularMoviesResults = getResults(popularMoviesData, 'Popular Movies');
-      const topRatedResults = getResults(topRatedData, 'Top Rated');
       const popularTvResults = getResults(popularTvData, 'Popular TV');
-      const upcomingResults = getResults(upcomingData, 'Upcoming');
 
       const defaultSections: Section[] = [
         {
@@ -462,22 +462,6 @@ export default function HomepageSections() {
           section_type: 'builtin',
         },
         {
-          id: 'popular-movies',
-          title: 'Popular Movies',
-          movies: popularMoviesResults.slice(0, 12),
-          mediaType: 'movie',
-          section_key: 'popular-movies',
-          section_type: 'builtin',
-        },
-        {
-          id: 'top-rated',
-          title: 'Top Rated Movies',
-          movies: topRatedResults.slice(0, 12),
-          mediaType: 'movie',
-          section_key: 'top-rated',
-          section_type: 'builtin',
-        },
-        {
           id: 'popular-tv',
           title: 'Popular TV Shows',
           movies: popularTvResults.slice(0, 12),
@@ -485,25 +469,7 @@ export default function HomepageSections() {
           section_key: 'popular-tv',
           section_type: 'builtin',
         },
-        {
-          id: 'upcoming',
-          title: 'Upcoming Movies',
-          movies: upcomingResults.slice(0, 12),
-          mediaType: 'movie',
-          section_key: 'upcoming',
-          section_type: 'builtin',
-        },
-        ...STREAMING_PLATFORMS.map((platform, index): Section => {
-          const result = streamingResults[index];
-          return {
-            id: `streaming-${platform.id}`,
-            title: platform.title,
-            movies: result?.status === 'fulfilled' ? result.value : [],
-            mediaType: 'movie',
-            section_key: `streaming-${platform.id}`,
-            section_type: 'builtin',
-          };
-        }),
+        ...(curatedRows.status === 'fulfilled' ? curatedRows.value : []),
       ].filter(section => section.movies.length > 0);
       
       console.log('Sections with content:', defaultSections.length);
