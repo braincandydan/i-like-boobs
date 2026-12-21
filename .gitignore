@@ -35,6 +35,7 @@ Desktop.ini
 .claude/*
 !.claude/skills/
 !.claude/agents/
+!.claude/settings.json
 
 # IDE / Editor files
 .idea/
