@@ -18,7 +18,7 @@ export default function MediaCard({
   const movieId = movie.id;
   const title = movie.title || movie.name;
   const date = movie.release_date || movie.first_air_date;
-  const year = date ? new Date(date).getFullYear() : null;
+  const year = date ? date.slice(0, 4) : null; // not via Date, which shifts Jan 1 to the previous year in the Americas
   const genres = (movie.genre_ids || []).map((id: number) => GENRE_NAMES[id]).filter(Boolean).slice(0, 2);
   const rating = movie.vote_count > 0 ? Number(movie.vote_average || 0).toFixed(1) : null;
 

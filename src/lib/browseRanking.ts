@@ -25,14 +25,14 @@ export interface Batch {
   done: boolean;
 }
 
-function median(values: number[]): number {
+export function median(values: number[]): number {
   if (!values.length) return 0;
   const sorted = [...values].sort((a, b) => a - b);
   return sorted[Math.floor(sorted.length / 2)];
 }
 
 /** Bayesian weighted rating: pulls ratings with few votes towards the pool's average. */
-function weightedRating(item: any, m: number, c: number): number {
+export function weightedRating(item: any, m: number, c: number): number {
   const v = item.vote_count || 0;
   const r = item.vote_average || 0;
   return (v / (v + m)) * r + (m / (v + m)) * c;
@@ -47,7 +47,7 @@ function franchiseKey(item: any): string {
 }
 
 /** Greedy re-order so the same franchise doesn't repeat within 6 slots and one genre doesn't dominate 3 in a row. */
-function diversify(items: any[]): any[] {
+export function diversify(items: any[]): any[] {
   const remaining = [...items];
   const out: any[] = [];
   while (remaining.length) {
@@ -65,7 +65,7 @@ function diversify(items: any[]): any[] {
   return out;
 }
 
-function shuffle<T>(items: T[]): T[] {
+export function shuffle<T>(items: T[]): T[] {
   const a = [...items];
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));

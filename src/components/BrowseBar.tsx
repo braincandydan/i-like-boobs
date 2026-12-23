@@ -12,7 +12,10 @@ import {
 } from '../lib/browseState';
 import { BrowseFeed } from '../lib/browseRanking';
 import { type BrowseVocabulary, THEMES, VIBES } from '../data/browseVocabulary';
+import HomeSearch from './HomeSearch';
 import MediaCard from './MediaCard';
+import PickForMe from './PickForMe';
+import { createUrl } from '../lib/utils';
 
 const chipBase = 'px-3 py-1.5 rounded-full text-sm border transition-colors whitespace-nowrap';
 const chipOn = 'bg-netflix-red border-netflix-red text-white';
@@ -81,6 +84,8 @@ export function BrowseBar({
   resumed: boolean;
 }) {
   const [showAllThemes, setShowAllThemes] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
+  const [picking, setPicking] = useState(false);
   const set = (patch: Partial<BrowseState>) => onChange({ ...state, ...patch });
 
   const themes = THEMES.filter((t) => vocabulary.themes.includes(t.id));
@@ -89,57 +94,23 @@ export function BrowseBar({
     ? themes
     : themes.filter((t, i) => i < VISIBLE_THEMES || state.themes.includes(t.id));
   const exclusions = exclusionsFor(state.mediaType);
+  const filterCount = state.themes.length + state.exclude.length
+    + [state.quality, state.fame, state.era, state.length].filter(Boolean).length + (state.englishOnly ? 0 : 1);
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
-      <div className="bg-netflix-black/80 border border-gray-800 rounded-xl p-4 md:p-5 space-y-5">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="inline-flex rounded-full bg-gray-800 p-1" role="group" aria-label="Movies or TV">
-            {(['movie', 'tv'] as const).map((type) => (
-              <button
-                key={type}
-                className={`px-4 py-1.5 rounded-full text-sm font-semibold transition-colors ${
-                  state.mediaType === type ? 'bg-white text-black' : 'text-gray-300 hover:text-white'
-                }`}
-                // Length and some exclusions differ between movies and TV, so drop the ones that don't carry over
-                onClick={() => type !== state.mediaType && set({
-                  mediaType: type,
-                  length: '',
-                  exclude: state.exclude.filter((id) => exclusionsFor(type).some((e) => e.id === id)),
-                })}
-              >
-                {type === 'movie' ? 'Movies' : 'TV Shows'}
-              </button>
-            ))}
-          </div>
-
-          <button
-            className={`${chipBase} ${state.englishOnly ? chipOn : chipOff}`}
-            onClick={() => set({ englishOnly: !state.englishOnly })}
-            title={state.englishOnly ? 'Showing English-language titles only' : 'Showing every language'}
-          >
-            <i className="fas fa-language mr-1.5"></i>
-            {state.englishOnly ? 'English' : 'Any language'}
-            {state.englishOnly && <i className="fas fa-times ml-1.5 text-xs"></i>}
+      <h1 className="text-3xl md:text-4xl font-bold text-white mb-4">What are you in the mood for?</h1>
+      <div className="space-y-4">
+        <div className="flex flex-col sm:flex-row gap-3">
+          <HomeSearch />
+          <button type="button" onClick={() => setPicking(true)} className="h-12 px-5 rounded-xl bg-netflix-red hover:bg-red-700 text-white font-semibold whitespace-nowrap transition-colors">
+            <i className="fas fa-random mr-2"></i>Pick for me
           </button>
-
-          {filtered && (
-            <button onClick={onClear} className="ml-auto text-sm text-gray-400 hover:text-white">
-              <i className="fas fa-undo mr-1.5"></i>
-              Clear all
-            </button>
-          )}
         </div>
 
-        {resumed && filtered && (
-          <p className="text-sm text-gray-400 -mt-2">
-            <i className="fas fa-history mr-1.5"></i>
-            Picking up where you left off.
-          </p>
-        )}
+        {picking && <PickForMe state={state} vocabulary={vocabulary} onClose={() => setPicking(false)} />}
 
         <div>
-          <SectionLabel>What are you in the mood for?</SectionLabel>
           <div className="flex gap-3 overflow-x-auto pb-2 -mb-2">
             {VIBES.map((vibe) => {
               const active = state.vibe === vibe.id;
@@ -161,6 +132,63 @@ export function BrowseBar({
             })}
           </div>
         </div>
+
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          <div className="inline-flex rounded-full bg-gray-800 p-1" role="group" aria-label="Movies or TV">
+            {(['movie', 'tv'] as const).map((type) => (
+              <button
+                key={type}
+                className={`px-4 py-1.5 rounded-full text-sm font-semibold transition-colors ${
+                  state.mediaType === type ? 'bg-white text-black' : 'text-gray-300 hover:text-white'
+                }`}
+                // Length and some exclusions differ between movies and TV, so drop the ones that don't carry over
+                onClick={() => type !== state.mediaType && set({
+                  mediaType: type,
+                  length: '',
+                  exclude: state.exclude.filter((id) => exclusionsFor(type).some((e) => e.id === id)),
+                })}
+              >
+                {type === 'movie' ? 'Movies' : 'TV Shows'}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            aria-expanded={showFilters}
+            onClick={() => setShowFilters(!showFilters)}
+            className={`${chipBase} ${filterCount ? 'border-white text-white' : chipOff}`}
+          >
+            <i className="fas fa-sliders-h mr-2"></i>
+            {showFilters ? 'Hide filters' : 'More filters'}{filterCount ? ` (${filterCount})` : ''}
+          </button>
+          {filtered && (
+            <button onClick={onClear} className="text-sm text-gray-400 hover:text-white">
+              <i className="fas fa-undo mr-1.5"></i>
+              Clear all
+            </button>
+          )}
+          {resumed && filtered && (
+            <span className="text-sm text-gray-400">
+              <i className="fas fa-history mr-1.5"></i>
+              Picking up where you left off.
+            </span>
+          )}
+          <a href={createUrl('/search')} className="text-sm text-gray-400 hover:text-white sm:ml-auto">
+            Search by actor, studio, service and more<i className="fas fa-arrow-right ml-2 text-xs"></i>
+          </a>
+        </div>
+
+        {showFilters && (
+        <div className="bg-netflix-black/80 border border-gray-800 rounded-xl p-4 md:p-5 space-y-5">
+          <button
+            className={`${chipBase} ${state.englishOnly ? chipOn : chipOff}`}
+            onClick={() => set({ englishOnly: !state.englishOnly })}
+            title={state.englishOnly ? 'Showing English-language titles only' : 'Showing every language'}
+          >
+            <i className="fas fa-language mr-1.5"></i>
+            {state.englishOnly ? 'English' : 'Any language'}
+            {state.englishOnly && <i className="fas fa-times ml-1.5 text-xs"></i>}
+          </button>
 
         {themes.length > 0 && (
           <div>
@@ -222,6 +250,8 @@ export function BrowseBar({
             />
           </div>
         </div>
+        </div>
+        )}
       </div>
     </section>
   );

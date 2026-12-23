@@ -6,15 +6,28 @@ import MovieCard from '../components/MovieCard.astro';
 import { fetchFromTMDB, tmdbEndpoints } from '../lib/tmdb';
 import { createUrl } from '../lib/utils';
 import rawRecommendations from '../data/recommendations.json';
-import { CURATED_SECTIONS, loadCuratedSection } from '../data/curatedSections';
+import { SLOTS, dayNumber, loadSlot, slim, type HomeRow } from '../data/homeRows';
 import { resolveBrowseVocabulary } from '../data/browseVocabulary';
 
-// Fetch default data at build time for fallback/SEO - always fetch this
-const [trendingData, popularTvData, ...curatedData] = await Promise.all([
+// Everything the homepage shows is fetched at build time, then refreshed in the browser
+const [trendingData, popularTvData] = await Promise.all([
   fetchFromTMDB(tmdbEndpoints.trending).catch(() => ({ results: [] })),
   fetchFromTMDB(tmdbEndpoints.popularTv).catch(() => ({ results: [] })),
-  ...CURATED_SECTIONS.map((section) => loadCuratedSection(section)),
 ]);
+const trending = (trendingData.results || []).map(slim);
+const popularTv = (popularTvData.results || []).map(slim);
+
+// Daily rows, one after another so a title already shown isn't repeated further down
+const day = dayNumber();
+const seen = new Set<string>([
+  ...trending.map((m: any) => `movie-${m.id}`),
+  ...popularTv.map((m: any) => `tv-${m.id}`),
+]);
+const rows: Record<string, HomeRow> = {};
+for (const slot of SLOTS) {
+  const row = await loadSlot(slot, day, seen);
+  if (row) rows[slot.id] = row;
+}
 
 // Fetch each recommendation from TMDB at build time
 const recResults = await Promise.all(
@@ -32,96 +45,14 @@ const validRecs = recResults.filter(Boolean);
 const recMovies = validRecs.filter((r) => r!.media_type === 'movie');
 const recTV    = validRecs.filter((r) => r!.media_type === 'tv');
 
-const sections = [
-  {
-    id: 'trending',
-    title: 'Trending Now',
-    movies: trendingData.results?.slice(0, 12) || [],
-    mediaType: 'movie' as const
-  },
-  {
-    id: 'popular-tv',
-    title: 'Popular TV Shows',
-    movies: popularTvData.results?.slice(0, 12) || [],
-    mediaType: 'tv' as const
-  },
-  ...CURATED_SECTIONS.map((section, index) => ({
-    id: section.id,
-    title: section.title,
-    movies: curatedData[index] || [],
-    mediaType: section.mediaType
-  }))
-].filter(section => section.movies.length > 0);
-
 // Theme/vibe keyword tags for the browse bar, looked up on TMDB at build time
 const browseVocabulary = await resolveBrowseVocabulary();
-
-// Hero movie (first trending movie)
-const heroMovie = trendingData.results?.[0];
 ---
 
 <Layout title="NotFlix - Your favorite movies and TV shows">
   <Navbar />
   
-  <!-- Server-rendered Hero Section (always shows) -->
-  {heroMovie && (
-    <section id="fallback-hero" class="relative h-[70vh] flex items-center justify-center overflow-hidden">
-      <div 
-        class="absolute inset-0 bg-cover bg-center"
-        style={`background-image: url('https://image.tmdb.org/t/p/original${heroMovie.backdrop_path || heroMovie.poster_path}')`}
-      ></div>
-      <div class="absolute inset-0 bg-black bg-opacity-50"></div>
-      
-      <div class="relative z-10 text-center max-w-4xl mx-auto px-4">
-        <h1 class="text-5xl md:text-7xl font-bold mb-6 text-shadow">
-          {heroMovie.title}
-        </h1>
-        <p class="text-xl md:text-2xl mb-8 text-shadow max-w-2xl mx-auto">
-          {heroMovie.overview?.slice(0, 200)}...
-        </p>
-        <div class="flex flex-col sm:flex-row gap-4 justify-center">
-          <a 
-            href={createUrl(`/details?type=movie&id=${heroMovie.id}`)}
-            class="btn-primary text-lg px-8 py-3"
-          >
-            <i class="fas fa-play mr-2"></i>
-            Watch Now
-          </a>
-          <a 
-            href={createUrl(`/details?type=movie&id=${heroMovie.id}`)}
-            class="btn-secondary text-lg px-8 py-3"
-          >
-            <i class="fas fa-info-circle mr-2"></i>
-            More Info
-          </a>
-        </div>
-      </div>
-    </section>
-  )}
-  
-  <!-- Server-rendered Content Sections (fallback - shows initially) -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12" id="server-rendered-sections">
-    {sections.map((section) => (
-      <section>
-        <h2 class="text-2xl md:text-3xl font-bold mb-6 text-white">
-          {section.title}
-        </h2>
-        
-        <div class="content-grid">
-          {section.movies.map((movie) => (
-            <MovieCard 
-              movie={movie} 
-              mediaType={section.mediaType}
-            />
-          ))}
-        </div>
-      </section>
-    ))}
-  </main>
-  
-  <!-- Dynamic Sections (loads from database - includes custom categories and respects admin order) -->
-  <!-- This will enhance/replace server-rendered sections when loaded -->
-  <HomepageSections client:load vocabulary={browseVocabulary} />
+  <HomepageSections client:load vocabulary={browseVocabulary} initial={{ day, trending, popularTv, rows }} />
 
   <!-- NotFlix Recommendations (static, always visible — edit src/data/recommendations.json to manage) -->
   {(recMovies.length > 0 || recTV.length > 0) && (
