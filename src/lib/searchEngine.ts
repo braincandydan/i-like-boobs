@@ -9,7 +9,7 @@ import { mapLimit } from '../data/browseVocabulary';
 import type { MediaType } from './browseState';
 import {
   type SearchFilters, type SearchSort, type PersonFilter, LENGTHS, STATUSES,
-  accessTypes, genreIds, impossibleReason, serviceIds, toDiscoverParams, today, validYear, voteRange,
+  accessTypes, genreIds, impossibleReason, minuteRange, serviceIds, tvTopicsOut, toDiscoverParams, today, validYear, voteRange,
 } from './searchFilters';
 
 const PAGE = 20;
@@ -97,7 +97,7 @@ class DiscoverFeed implements SearchFeed {
 }
 
 const detailsCache = new Map<string, Promise<any>>();
-function getDetails(item: any): Promise<any> {
+export function getDetails(item: any): Promise<any> {
   const key = keyOf(item);
   let hit = detailsCache.get(key);
   if (!hit) {
@@ -134,7 +134,7 @@ function matchesBasics(item: any, f: SearchFilters): boolean {
 
 const needsDetails = (f: SearchFilters) =>
   !!(f.studios.length || f.networks.length || f.keywords.length || f.notKeywords.length || f.services.length
-    || f.access || f.length || f.cert || f.country || f.status);
+    || f.access || f.length || f.under || f.over || f.cert || f.country || f.status || (f.type !== 'movie' && tvTopicsOut(f).length));
 
 /** Checks that need the title's own details. */
 function matchesDetails(d: any, type: MediaType, f: SearchFilters): boolean {
@@ -147,9 +147,10 @@ function matchesDetails(d: any, type: MediaType, f: SearchFilters): boolean {
     const has = ids(d.networks);
     if (!f.networks.some((n) => has.has(n.id))) return false;
   }
-  if (f.keywords.length || f.notKeywords.length) {
+  const topicsOut = [...f.notKeywords.map((k) => k.id), ...(type === 'tv' ? tvTopicsOut(f).map((g) => g.tvTopic!) : [])];
+  if (f.keywords.length || topicsOut.length) {
     const has = ids(d.keywords?.keywords || d.keywords?.results);
-    if (f.notKeywords.some((k) => has.has(k.id))) return false;
+    if (topicsOut.some((id) => has.has(id))) return false;
     if (f.keywords.length && !(f.keywordMatch === 'all' ? f.keywords.every((k) => has.has(k.id)) : f.keywords.some((k) => has.has(k.id)))) return false;
   }
   if (f.services.length || f.access) {
@@ -158,7 +159,7 @@ function matchesDetails(d: any, type: MediaType, f: SearchFilters): boolean {
     const wanted = serviceIds(f.services);
     if (!(wanted.length ? available.some((id: number) => wanted.includes(id)) : available.length)) return false;
   }
-  const length = LENGTHS[f.length]?.[type];
+  const length = minuteRange(f, type) ?? LENGTHS[f.length]?.[type];
   if (length) {
     const runtimes: number[] = type === 'movie' ? [d.runtime] : [...(d.episode_run_time || []), d.last_episode_to_air?.runtime];
     if (!runtimes.some((r) => r && r >= length[0] && r <= length[1])) return false;
@@ -296,9 +297,11 @@ export function createFeed(q: string, f: SearchFilters, extra: Record<string, an
 /** Notes explaining why movies or TV shows are missing from the results. */
 export function skippedNotes(f: SearchFilters): string[] {
   const possible = possibleTypes(f);
-  return typesFor(f).flatMap((t) => {
+  const byTopic = possible.includes('tv') ? tvTopicsOut(f).map((g) => g.label) : [];
+  const notes = byTopic.length ? [`TMDB has no ${byTopic.join(' or ')} genre for shows, so we leave out shows with that topic. Some may still appear.`] : [];
+  return notes.concat(typesFor(f).flatMap((t) => {
     const reason = impossibleReason(f, t);
     if (!reason) return [];
-    return [possible.length ? `Showing ${t === 'tv' ? 'movies' : 'TV shows'} only. ${reason}` : reason];
-  });
+    return [possible.length ? `Showing ${t === 'tv' ? 'movies' : 'shows'} only. ${reason}` : reason];
+  }));
 }

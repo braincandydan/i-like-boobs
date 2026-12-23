@@ -37,7 +37,7 @@ PUBLIC_TMDB_IMAGE_BASE_URL=https://image.tmdb.org/t/p   # optional
 ### Key layers
 
 - **`src/pages/`** — Astro routes. Dynamic routes exist for `details/movie/[id].astro` and `details/tv/[id].astro`. The `watch.astro` and `watch-torrent.astro` pages handle playback via VidSrc embeds and WebTorrent fallback respectively.
-- **`src/components/`** — Mostly React (`.tsx`) for interactive UI, Astro (`.astro`) for static shells. Heavy components: `SearchForm.tsx`, `CategoryManager.tsx`, `HomepageSections.tsx`.
+- **`src/components/`** — Mostly React (`.tsx`) for interactive UI, Astro (`.astro`) for static shells. Heavy components: `SearchForm.tsx` (the finder, used by the homepage and `/search`), `CategoryManager.tsx`.
 - **`src/lib/tmdb.ts`** — All TMDB API calls: discover, search, filters (genres, certifications, actors, keywords, companies), image URL helpers.
 - **`src/lib/supabase.ts`** — Supabase client, all DB operations (watchlist, custom sections, homepage config, user profiles with roles).
 - **`src/stores/auth.ts`** — Nanostores atoms for user session. Auth state is reactive and shared across React islands.

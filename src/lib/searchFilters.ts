@@ -36,6 +36,8 @@ export interface SearchFilters {
   rating: string;
   fame: string;
   length: string;
+  under: string; // minutes
+  over: string;
   cert: string;
   language: string;
   country: string;
@@ -46,7 +48,7 @@ export interface SearchFilters {
 export const EMPTY_FILTERS: SearchFilters = {
   type: 'all', genres: [], notGenres: [], genreMatch: 'all', people: [], peopleMatch: 'all',
   services: [], access: '', studios: [], networks: [], keywords: [], notKeywords: [], keywordMatch: 'any',
-  from: '', to: '', rating: '', fame: '', length: '', cert: '', language: '', country: '', status: '', sort: 'popular',
+  from: '', to: '', rating: '', fame: '', length: '', under: '', over: '', cert: '', language: '', country: '', status: '', sort: 'popular',
 };
 
 // TMDB uses different genre IDs for movies and TV, and some genres exist for only one of them.
@@ -55,6 +57,7 @@ export interface Genre {
   label: string;
   movie?: number;
   tv?: number;
+  tvTopic?: number; // keyword ID, used to leave the genre out of TV, which has no such genre
 }
 
 export const GENRES: Genre[] = [
@@ -67,32 +70,34 @@ export const GENRES: Genre[] = [
   { id: 'drama', label: 'Drama', movie: 18, tv: 18 },
   { id: 'family', label: 'Family', movie: 10751, tv: 10751 },
   { id: 'fantasy', label: 'Fantasy', movie: 14, tv: 10765 },
-  { id: 'history', label: 'History', movie: 36 },
-  { id: 'horror', label: 'Horror', movie: 27 },
+  { id: 'history', label: 'History', movie: 36, tvTopic: 282633 },
+  { id: 'horror', label: 'Horror', movie: 27, tvTopic: 315058 },
   { id: 'kids', label: 'Kids', tv: 10762 },
-  { id: 'music', label: 'Music', movie: 10402 },
+  { id: 'music', label: 'Music', movie: 10402, tvTopic: 283297 },
   { id: 'mystery', label: 'Mystery', movie: 9648, tv: 9648 },
   { id: 'news', label: 'News', tv: 10763 },
   { id: 'reality', label: 'Reality', tv: 10764 },
-  { id: 'romance', label: 'Romance', movie: 10749 },
+  { id: 'romance', label: 'Romance', movie: 10749, tvTopic: 9840 },
   { id: 'scifi', label: 'Sci-Fi', movie: 878, tv: 10765 },
   { id: 'soap', label: 'Soap', tv: 10766 },
   { id: 'talk', label: 'Talk show', tv: 10767 },
-  { id: 'thriller', label: 'Thriller', movie: 53 },
+  { id: 'thriller', label: 'Thriller', movie: 53, tvTopic: 316362 },
   { id: 'tv-movie', label: 'TV movie', movie: 10770 },
   { id: 'war', label: 'War', movie: 10752, tv: 10768 },
   { id: 'western', label: 'Western', movie: 37, tv: 37 },
 ];
 export const genreById = (id: string) => GENRES.find((g) => g.id === id);
+/** Left-out genres that TV can only recognise by topic. */
+export const tvTopicsOut = (f: SearchFilters) => f.notGenres.map(genreById).filter((g): g is Genre => !!g?.tvTopic);
 
 // Major US services. Some have several TMDB provider IDs (plans/renames); any of them counts.
 export const SERVICES: { key: string; name: string; ids: number[] }[] = [
   { key: 'netflix', name: 'Netflix', ids: [8, 1796] },
   { key: 'prime', name: 'Prime Video', ids: [9, 119] },
   { key: 'disney', name: 'Disney+', ids: [337] },
-  { key: 'max', name: 'Max', ids: [1899, 384] },
+  { key: 'max', name: 'HBO Max', ids: [1899, 384] },
   { key: 'hulu', name: 'Hulu', ids: [15] },
-  { key: 'apple', name: 'Apple TV+', ids: [350] },
+  { key: 'apple', name: 'Apple TV', ids: [350] },
   { key: 'paramount', name: 'Paramount+', ids: [531, 2303, 2616] },
   { key: 'peacock', name: 'Peacock', ids: [386, 387] },
 ];
@@ -113,6 +118,14 @@ export const LENGTHS: Record<string, { label: string; hint: string } & Record<Me
   medium: { label: 'Medium', hint: 'Movies 95\u2013130 min, episodes 35\u201355', movie: [95, 130], tv: [35, 55] },
   long: { label: 'Long', hint: 'Movies over 130 min, episodes over 55', movie: [131, 600], tv: [56, 300] },
 };
+
+/** Chosen minutes as an inclusive range. Movies under 40 minutes are shorts, so only a short limit finds them. */
+export function minuteRange(f: SearchFilters, type: MediaType): [number, number] | null {
+  const under = Number(f.under);
+  const over = Number(f.over);
+  if (!under && !over) return null;
+  return [over || (type === 'movie' && under > 60 ? 40 : 1), under ? under - 1 : 1000];
+}
 
 export const STATUSES: Record<string, { label: string; param: Record<string, string> }> = {
   returning: { label: 'Still running', param: { with_status: '0' } },
@@ -171,6 +184,18 @@ export function impossibleReason(f: SearchFilters, type: MediaType): string | nu
   return null;
 }
 
+/** TV has no Horror, Thriller, Romance, History or Music genre on TMDB, so ask for the topic instead. */
+export function forShows(f: SearchFilters): SearchFilters {
+  if (f.type !== 'tv') return f;
+  const topics = f.genres.map(genreById).filter((g): g is Genre => !!g?.tvTopic && !f.keywords.some((k) => k.id === g.tvTopic));
+  if (!topics.length) return f;
+  return {
+    ...f,
+    genres: f.genres.filter((id) => !genreById(id)?.tvTopic),
+    keywords: [...f.keywords, ...topics.map((g) => ({ id: g.tvTopic!, name: g.label }))],
+  };
+}
+
 /** TMDB /discover params. People are handled separately (see searchEngine), as TV discover has no people filter. */
 export function toDiscoverParams(f: SearchFilters, type: MediaType): TMDBFilters {
   const p: Record<string, any> = {};
@@ -184,7 +209,8 @@ export function toDiscoverParams(f: SearchFilters, type: MediaType): TMDBFilters
   if (f.studios.length) p.with_companies = join(f.studios, 'any');
   if (f.networks.length) p.with_networks = join(f.networks, 'any');
   if (f.keywords.length) p.with_keywords = join(f.keywords, f.keywordMatch);
-  if (f.notKeywords.length) p.without_keywords = join(f.notKeywords, 'all');
+  const notKeywords = [...f.notKeywords.map((k) => k.id), ...(type === 'tv' ? tvTopicsOut(f).map((g) => g.tvTopic) : [])];
+  if (notKeywords.length) p.without_keywords = notKeywords.join(',');
 
   if (f.services.length || f.access) {
     if (f.services.length) p.with_watch_providers = serviceIds(f.services).join('|');
@@ -203,7 +229,7 @@ export function toDiscoverParams(f: SearchFilters, type: MediaType): TMDBFilters
   if (minVotes) p['vote_count.gte'] = minVotes;
   if (maxVotes) p['vote_count.lte'] = maxVotes;
 
-  const length = LENGTHS[f.length]?.[type];
+  const length = minuteRange(f, type) ?? LENGTHS[f.length]?.[type];
   if (length) {
     p['with_runtime.gte'] = length[0];
     p['with_runtime.lte'] = length[1];
@@ -261,7 +287,7 @@ export function toQuery(filters: Partial<SearchFilters>, q = ''): URLSearchParam
     about: packNamed(f.keywords),
     not_about: packNamed(f.notKeywords),
     about_match: f.keywords.length > 1 && f.keywordMatch === 'all' ? 'all' : '',
-    start_year: f.from, end_year: f.to, rating: f.rating, fame: f.fame, length: f.length,
+    start_year: f.from, end_year: f.to, rating: f.rating, fame: f.fame, length: f.length, max_min: f.under, min_min: f.over,
     cert: f.cert, lang: f.language, country: f.country, status: f.status,
     sort: f.sort === 'popular' ? '' : f.sort,
   };
@@ -295,6 +321,8 @@ export function fromQuery(p: URLSearchParams): { q: string; filters: SearchFilte
       rating: Number(p.get('rating')) > 0 ? String(Number(p.get('rating'))) : '',
       fame: oneOf(p.get('fame'), FAME),
       length: oneOf(p.get('length'), LENGTHS),
+      under: Number(p.get('max_min')) > 0 ? String(Number(p.get('max_min'))) : '',
+      over: Number(p.get('min_min')) > 0 ? String(Number(p.get('min_min'))) : '',
       cert: p.get('cert') || '',
       language: p.get('lang') || '',
       country: p.get('country') || '',
@@ -319,20 +347,22 @@ export function activeFilters(f: SearchFilters, serviceNames: Record<string, str
     ({ [key]: (f[key] as unknown[]).filter((_, j) => j !== i) }) as Partial<SearchFilters>;
   const add = (key: string, label: string, remove: Partial<SearchFilters>, negative = false) => out.push({ key, label, remove, negative });
 
-  f.genres.forEach((g, i) => add(`g-${g}`, genreById(g)?.label || g, without('genres', i)));
-  f.notGenres.forEach((g, i) => add(`ng-${g}`, genreById(g)?.label || g, without('notGenres', i), true));
+  if (f.genres.length > 1 && f.genreMatch === 'any') add('g-any', f.genres.map((g) => genreById(g)?.label || g).join(' or '), { genres: [], genreMatch: 'all' });
+  else f.genres.forEach((g, i) => add(`g-${g}`, genreById(g)?.label || g, without('genres', i)));
+  f.notGenres.forEach((g, i) => add(`ng-${g}`, `No ${genreById(g)?.label || g}`, without('notGenres', i), true));
   f.people.forEach((p, i) => add(`p-${p.id}-${p.role}`, p.role === 'any' ? p.name : `${ROLES[p.role]}: ${p.name}`, without('people', i)));
-  f.services.forEach((s, i) => add(`s-${s}`, `On ${SERVICES.find((x) => x.key === s)?.name || serviceNames[s] || 'service'}`, without('services', i)));
+  if (f.services.length) add('s', `On ${f.services.map((s) => SERVICES.find((x) => x.key === s)?.name || serviceNames[s] || 'service').join(' or ')}`, { services: [] });
   if (f.access) add('access', ACCESS[f.access].label, { access: '' });
   f.studios.forEach((s, i) => add(`c-${s.id}`, s.name, without('studios', i)));
   f.networks.forEach((n, i) => add(`n-${n.id}`, n.name, without('networks', i)));
   f.keywords.forEach((k, i) => add(`k-${k.id}`, `About: ${k.name}`, without('keywords', i)));
-  f.notKeywords.forEach((k, i) => add(`nk-${k.id}`, k.name, without('notKeywords', i), true));
+  f.notKeywords.forEach((k, i) => add(`nk-${k.id}`, `Not about ${k.name}`, without('notKeywords', i), true));
   const from = validYear(f.from);
   const to = validYear(f.to);
   if (from || to) add('years', from === to ? from : from && to ? `${from}\u2013${to}` : from ? `Since ${from}` : `Up to ${to}`, { from: '', to: '' });
   if (f.rating) add('rating', `Rated ${f.rating}+`, { rating: '' });
   if (f.fame) add('fame', FAME[f.fame].label, { fame: '' });
+  if (f.under || f.over) add('time', [f.over && `Over ${f.over} min`, f.under && `Under ${f.under} min`].filter(Boolean).join(', '), { under: '', over: '' });
   if (f.length) add('length', LENGTHS[f.length].label, { length: '' });
   if (f.cert) add('cert', `Rated ${f.cert}`, { cert: '' });
   if (f.language) add('lang', `In ${regionName('language', f.language)}`, { language: '' });

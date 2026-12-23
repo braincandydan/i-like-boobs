@@ -1,33 +1,17 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Navbar from '../components/Navbar.astro';
-import HomepageSections from '../components/HomepageSections';
+import SearchForm from '../components/SearchForm';
 import MovieCard from '../components/MovieCard.astro';
-import { fetchFromTMDB, tmdbEndpoints } from '../lib/tmdb';
+import { fetchFromTMDB } from '../lib/tmdb';
 import { createUrl } from '../lib/utils';
 import rawRecommendations from '../data/recommendations.json';
-import { SLOTS, dayNumber, loadSlot, slim, type HomeRow } from '../data/homeRows';
-import { resolveBrowseVocabulary } from '../data/browseVocabulary';
+import { dayNumber, loadHomeLists } from '../data/homeLists';
+import { resolveSearchVocabulary } from '../data/searchVocabulary';
 
-// Everything the homepage shows is fetched at build time, then refreshed in the browser
-const [trendingData, popularTvData] = await Promise.all([
-  fetchFromTMDB(tmdbEndpoints.trending).catch(() => ({ results: [] })),
-  fetchFromTMDB(tmdbEndpoints.popularTv).catch(() => ({ results: [] })),
-]);
-const trending = (trendingData.results || []).map(slim);
-const popularTv = (popularTvData.results || []).map(slim);
-
-// Daily rows, one after another so a title already shown isn't repeated further down
+// Everything the homepage shows is fetched at build time; the browser loads newer lists on later days
 const day = dayNumber();
-const seen = new Set<string>([
-  ...trending.map((m: any) => `movie-${m.id}`),
-  ...popularTv.map((m: any) => `tv-${m.id}`),
-]);
-const rows: Record<string, HomeRow> = {};
-for (const slot of SLOTS) {
-  const row = await loadSlot(slot, day, seen);
-  if (row) rows[slot.id] = row;
-}
+const [vocabulary, movie, tv] = await Promise.all([resolveSearchVocabulary(), loadHomeLists('movie', day), loadHomeLists('tv', day)]);
 
 // Fetch each recommendation from TMDB at build time
 const recResults = await Promise.all(
@@ -44,15 +28,15 @@ const recResults = await Promise.all(
 const validRecs = recResults.filter(Boolean);
 const recMovies = validRecs.filter((r) => r!.media_type === 'movie');
 const recTV    = validRecs.filter((r) => r!.media_type === 'tv');
-
-// Theme/vibe keyword tags for the browse bar, looked up on TMDB at build time
-const browseVocabulary = await resolveBrowseVocabulary();
 ---
 
 <Layout title="NotFlix - Your favorite movies and TV shows">
   <Navbar />
   
-  <HomepageSections client:load vocabulary={browseVocabulary} initial={{ day, trending, popularTv, rows }} />
+  <main>
+    <h1 class="sr-only">NotFlix: find something to watch</h1>
+    <SearchForm client:load vocabulary={vocabulary} home={{ day, movie, tv }} />
+  </main>
 
   <!-- NotFlix Recommendations (static, always visible — edit src/data/recommendations.json to manage) -->
   {(recMovies.length > 0 || recTV.length > 0) && (

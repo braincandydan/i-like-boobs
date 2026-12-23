@@ -2,6 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Google Sans (SIL Open Font License), Latin characters */
+@font-face {
+  font-family: 'Google Sans';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../assets/fonts/google-sans-latin.woff2') format('woff2');
+}
+
 /* Custom NotFlix styles */
 @layer base {
   * {
@@ -13,7 +21,7 @@
   }
   
   body {
-    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-family: 'Google Sans', Arial, sans-serif;
     background-color: #141414;
     color: #ffffff;
     line-height: 1.6;

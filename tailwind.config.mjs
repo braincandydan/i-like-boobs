@@ -12,7 +12,7 @@ export default {
         'netflix-gray': '#333333'
       },
       fontFamily: {
-        'sans': ['Helvetica Neue', 'Arial', 'sans-serif']
+        'sans': ['Google Sans', 'Arial', 'sans-serif']
       }
     },
   },

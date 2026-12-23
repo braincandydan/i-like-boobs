@@ -482,8 +482,8 @@ import { createUrl } from '../lib/utils';
     document.title = `Watch ${title} - NotFlix`;
     
     // Update navigation links with proper base path
-    backLink.href = createUrl(`details/${type}/${id}`);
-    detailsLink.href = createUrl(`details/${type}/${id}`);
+    backLink.href = createUrl(`/details?type=${type}&id=${id}`);
+    detailsLink.href = createUrl(`/details?type=${type}&id=${id}`);
 
     // --- Progress Tracking ---
     function progressKey() {
