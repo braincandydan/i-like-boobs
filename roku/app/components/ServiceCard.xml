@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="ServiceCard" extends="Group">
+    <interface>
+        <field id="itemContent" type="node" onChange="onContent" />
+    </interface>
+    <script type="text/brightscript" uri="ServiceCard.brs" />
+    <children>
+        <Rectangle width="414" height="110" color="0x333333FF" />
+        <Poster id="logo" translation="[14, 14]" width="82" height="82" />
+        <Label id="name" translation="[112, 18]" width="290" font="font:SmallBoldSystemFont" />
+        <Label id="ways" translation="[112, 60]" width="290" color="0xBBBBBBFF" font="font:SmallestSystemFont" />
+    </children>
+</component>

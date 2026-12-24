@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="HomeView" extends="Group">
+    <interface>
+        <function name="takeFocus" />
+    </interface>
+    <script type="text/brightscript" uri="HomeView.brs" />
+    <script type="text/brightscript" uri="pkg:/source/ui.brs" />
+    <script type="text/brightscript" uri="pkg:/source/watchlist.brs" />
+    <children>
+        <Poster id="backdrop" translation="[860, 0]" width="1060" height="596" loadDisplayMode="scaleToZoom" />
+        <Poster translation="[860, 0]" width="1060" height="596" uri="pkg:/images/fade.png" />
+
+        <Label text="NotFlix" translation="[96, 54]" color="0xE50914FF" font="font:LargeBoldSystemFont" />
+        <Rectangle id="searchButton" translation="[340, 54]" width="200" height="64" color="0x333333FF">
+            <Label text="Search" width="200" height="64" horizAlign="center" vertAlign="center" font="font:MediumBoldSystemFont" />
+        </Rectangle>
+
+        <Label id="title" translation="[96, 150]" width="1000" height="156" vertAlign="bottom" wrap="true" maxLines="2" font="font:LargeBoldSystemFont" />
+        <Label id="meta" translation="[96, 316]" width="1000" color="0xBBBBBBFF" font="font:SmallSystemFont" />
+        <Label id="overview" translation="[96, 366]" width="860" wrap="true" maxLines="3" font="font:SmallSystemFont" />
+
+        <RowList id="rows" translation="[96, 540]" itemComponentName="TitleCard" numRows="2"
+            itemSize="[1824, 390]" itemSpacing="[0, 20]" rowItemSize="[[220, 330]]" rowItemSpacing="[[24, 0]]"
+            showRowLabel="[true]" rowLabelOffset="[[0, 16]]" rowFocusAnimationStyle="floatingFocus" />
+        <Label id="status" translation="[0, 740]" width="1920" horizAlign="center" text="Loading..." />
+    </children>
+</component>

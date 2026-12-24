@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="ApiTask" extends="Task">
+    <interface>
+        <field id="job" type="string" />
+        <field id="params" type="assocarray" />
+        <!-- Set once per homepage row, and once for a search or a title. Holds "error" if it failed. -->
+        <field id="result" type="assocarray" alwaysNotify="true" />
+    </interface>
+    <script type="text/brightscript" uri="ApiTask.brs" />
+    <script type="text/brightscript" uri="HomeRows.brs" />
+</component>

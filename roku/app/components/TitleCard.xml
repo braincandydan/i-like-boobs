@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- A poster in a row or grid. The title shows when there is no poster. -->
+<component name="TitleCard" extends="Group">
+    <interface>
+        <field id="itemContent" type="node" onChange="onContent" />
+        <field id="width" type="float" onChange="onSize" />
+        <field id="height" type="float" onChange="onSize" />
+    </interface>
+    <script type="text/brightscript" uri="TitleCard.brs" />
+    <children>
+        <Rectangle id="back" color="0x333333FF" />
+        <Label id="name" translation="[12, 12]" wrap="true" horizAlign="center" vertAlign="center" font="font:SmallSystemFont" />
+        <Poster id="poster" loadDisplayMode="scaleToZoom" />
+    </children>
+</component>

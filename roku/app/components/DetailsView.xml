@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="DetailsView" extends="Group">
+    <interface>
+        <field id="item" type="assocarray" onChange="onItem" />
+        <function name="takeFocus" />
+    </interface>
+    <script type="text/brightscript" uri="DetailsView.brs" />
+    <script type="text/brightscript" uri="pkg:/source/ui.brs" />
+    <script type="text/brightscript" uri="pkg:/source/watchlist.brs" />
+    <children>
+        <Poster id="backdrop" width="1920" height="1080" loadDisplayMode="scaleToZoom" />
+        <Rectangle width="1920" height="1080" color="0x141414D9" />
+        <Poster id="poster" translation="[96, 96]" width="340" height="510" loadDisplayMode="scaleToZoom" />
+
+        <LayoutGroup translation="[500, 96]" itemSpacings="[16, 24, 20, 32]">
+            <Label id="title" width="1324" wrap="true" maxLines="2" font="font:LargeBoldSystemFont" />
+            <Label id="meta" width="1324" color="0xBBBBBBFF" font="font:SmallSystemFont" />
+            <Label id="overview" width="1200" wrap="true" maxLines="5" font="font:SmallSystemFont" />
+            <Label id="cast" width="1200" color="0xBBBBBBFF" font="font:SmallSystemFont" />
+            <Rectangle id="listButton" width="420" height="68" color="0x333333FF">
+                <Label id="listLabel" width="420" height="68" horizAlign="center" vertAlign="center" font="font:MediumBoldSystemFont" />
+            </Rectangle>
+        </LayoutGroup>
+
+        <Label text="Where to watch" translation="[96, 660]" font="font:MediumBoldSystemFont" />
+        <Label id="status" translation="[96, 724]" width="1728" color="0xBBBBBBFF" text="Loading..." />
+        <MarkupGrid id="services" translation="[96, 724]" itemComponentName="ServiceCard" itemSize="[414, 110]"
+            itemSpacing="[24, 24]" numColumns="4" numRows="2" vertFocusAnimationStyle="floatingFocus" />
+        <Label translation="[96, 1006]" color="0x888888FF" font="font:SmallestSystemFont"
+            text="US availability from JustWatch. This product uses the TMDB API but is not endorsed or certified by TMDB." />
+    </children>
+</component>

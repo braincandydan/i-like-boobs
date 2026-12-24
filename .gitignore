@@ -71,3 +71,6 @@ coverage/
 # package-lock.json
 # yarn.lock
 # pnpm-lock.yaml
+
+# Roku package (can contain the TMDB key)
+roku/*.zip

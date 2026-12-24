@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="MainScene" extends="Scene">
+    <interface>
+        <!-- Handled in source/main.brs: a Roku app ID to open, and what happened -->
+        <field id="openApp" type="string" alwaysNotify="true" />
+        <field id="openAppResult" type="string" alwaysNotify="true" />
+        <field id="exitApp" type="boolean" />
+        <function name="showDetails" />
+        <function name="showSearch" />
+        <function name="askForKey" />
+        <function name="showMessage" />
+    </interface>
+    <script type="text/brightscript" uri="MainScene.brs" />
+    <children>
+        <Group id="views" />
+    </children>
+</component>
